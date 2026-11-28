@@ -42,6 +42,12 @@ void UServerRowWidget::Setup(const FServerInfo& ServerInfo)
 		const FString PingStr = FString::Printf(TEXT("%d ms"), ServerInfo.Ping);
 		PingText->SetText(FText::FromString(PingStr));
 	}
+	
+	if (PrivacyText)
+	{
+		const FString PrivacyStr = ServerInfo.bIsPasswordProtected ? TEXT("Private") : TEXT("Public");
+		PrivacyText->SetText(FText::FromString(PrivacyStr));
+	}
 }
 
 void UServerRowWidget::HandleJoinClicked()

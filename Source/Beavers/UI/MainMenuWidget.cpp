@@ -1,9 +1,11 @@
 ﻿#include "UI/MainMenuWidget.h"
 #include "UI/ServerRowWidget.h"
 #include "Components/Button.h"
+#include "Components/CheckBox.h"
 #include "Components/EditableTextBox.h"
 #include "Components/ScrollBox.h"
 #include "Components/TextBlock.h"
+#include "Components/Widget.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/PlayerController.h"
 
@@ -31,6 +33,24 @@ void UMainMenuWidget::NativeConstruct()
 	{
 		RefreshButton->OnClicked.AddDynamic(this, &ThisClass::HandleRefreshClicked);
 	}
+
+	if (PasswordCheckBox)
+	{
+		PasswordCheckBox->OnCheckStateChanged.AddDynamic(this, &ThisClass::HandlePasswordCheckChanged);
+		HandlePasswordCheckChanged(PasswordCheckBox->IsChecked());
+	}
+
+	if (ConfirmPasswordButton)
+	{
+		ConfirmPasswordButton->OnClicked.AddDynamic(this, &ThisClass::HandleConfirmPasswordClicked);
+	}
+
+	if (CancelPasswordButton)
+	{
+		CancelPasswordButton->OnClicked.AddDynamic(this, &ThisClass::HandleCancelPasswordClicked);
+	}
+
+	ClosePasswordPopup();
 
 	if (UGameInstance* GI = GetGameInstance())
 	{
@@ -66,6 +86,21 @@ void UMainMenuWidget::NativeDestruct()
 		RefreshButton->OnClicked.RemoveDynamic(this, &ThisClass::HandleRefreshClicked);
 	}
 
+	if (PasswordCheckBox)
+	{
+		PasswordCheckBox->OnCheckStateChanged.RemoveDynamic(this, &ThisClass::HandlePasswordCheckChanged);
+	}
+
+	if (ConfirmPasswordButton)
+	{
+		ConfirmPasswordButton->OnClicked.RemoveDynamic(this, &ThisClass::HandleConfirmPasswordClicked);
+	}
+
+	if (CancelPasswordButton)
+	{
+		CancelPasswordButton->OnClicked.RemoveDynamic(this, &ThisClass::HandleCancelPasswordClicked);
+	}
+
 	if (SessionsSubsystem)
 	{
 		SessionsSubsystem->OnLoginComplete.RemoveDynamic(this, &ThisClass::HandleLoginComplete);
@@ -90,19 +125,27 @@ void UMainMenuWidget::HandleHostClicked()
 		return;
 	}
 
-	FString ServerName = TEXT("Beavers Room");
-	if (ServerNameInput)
+	const FString ServerName = ServerNameInput ? ServerNameInput->GetText().ToString().TrimStartAndEnd() : FString();
+	if (ServerName.IsEmpty())
 	{
-		const FString InputText = ServerNameInput->GetText().ToString().TrimStartAndEnd();
-		if (!InputText.IsEmpty())
+		SetStatusText(TEXT("Please enter a room name!"));
+		return;
+	}
+
+	FString Password;
+	if (PasswordCheckBox && PasswordCheckBox->IsChecked())
+	{
+		Password = PasswordInput ? PasswordInput->GetText().ToString().TrimStartAndEnd() : FString();
+		if (Password.IsEmpty())
 		{
-			ServerName = InputText;
+			SetStatusText(TEXT("Please enter a password or uncheck password protection."));
+			return;
 		}
 	}
 
 	SetButtonsEnabled(false);
 	SetStatusText(TEXT("Creating session..."));
-	SessionsSubsystem->CreateSession(MaxPlayers, ServerName, LobbyMapPath);
+	SessionsSubsystem->CreateSession(MaxPlayers, ServerName, Password, LobbyMapPath);
 }
 
 void UMainMenuWidget::HandleRefreshClicked()
@@ -129,9 +172,107 @@ void UMainMenuWidget::HandleJoinRowClicked(int32 SessionIndex)
 		return;
 	}
 
+	const FServerInfo* TargetServer = CachedFoundSessions.FindByPredicate([SessionIndex](const FServerInfo& Info)
+	{
+		return Info.SessionIndex == SessionIndex;
+	});
+
+	if (TargetServer && TargetServer->bIsPasswordProtected)
+	{
+		OpenPasswordPopup(SessionIndex);
+		return;
+	}
+
 	SetButtonsEnabled(false);
 	SetStatusText(TEXT("Joining session..."));
 	SessionsSubsystem->JoinSessionByIndex(SessionIndex);
+}
+
+void UMainMenuWidget::HandlePasswordCheckChanged(bool bIsChecked)
+{
+	if (PasswordInput)
+	{
+		PasswordInput->SetVisibility(bIsChecked ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+		if (!bIsChecked)
+		{
+			PasswordInput->SetText(FText::GetEmpty());
+		}
+	}
+}
+
+void UMainMenuWidget::OpenPasswordPopup(int32 SessionIndex)
+{
+	PendingJoinSessionIndex = SessionIndex;
+
+	if (PopupPasswordInput)
+	{
+		PopupPasswordInput->SetText(FText::GetEmpty());
+		PopupPasswordInput->SetKeyboardFocus();
+	}
+
+	if (PopupErrorText)
+	{
+		PopupErrorText->SetText(FText::GetEmpty());
+	}
+
+	if (PasswordPopupPanel)
+	{
+		PasswordPopupPanel->SetVisibility(ESlateVisibility::Visible);
+	}
+}
+
+void UMainMenuWidget::ClosePasswordPopup()
+{
+	PendingJoinSessionIndex = INDEX_NONE;
+
+	if (PasswordPopupPanel)
+	{
+		PasswordPopupPanel->SetVisibility(ESlateVisibility::Collapsed);
+	}
+}
+
+void UMainMenuWidget::HandleConfirmPasswordClicked()
+{
+	if (!SessionsSubsystem || PendingJoinSessionIndex == INDEX_NONE)
+	{
+		ClosePasswordPopup();
+		return;
+	}
+
+	const FServerInfo* TargetServer = CachedFoundSessions.FindByPredicate([this](const FServerInfo& Info)
+	{
+		return Info.SessionIndex == PendingJoinSessionIndex;
+	});
+
+	if (!TargetServer)
+	{
+		ClosePasswordPopup();
+		SetStatusText(TEXT("Session no longer available. Refresh the list."));
+		return;
+	}
+
+	const FString EnteredPassword = PopupPasswordInput ? PopupPasswordInput->GetText().ToString().TrimStartAndEnd() : FString();
+	if (EnteredPassword != TargetServer->ServerPassword)
+	{
+		if (PopupErrorText)
+		{
+			PopupErrorText->SetText(FText::FromString(TEXT("Incorrect password!")));
+		}
+		SetStatusText(TEXT("Incorrect password!"));
+		return;
+	}
+
+	const int32 IndexToJoin = PendingJoinSessionIndex;
+	ClosePasswordPopup();
+
+	SetButtonsEnabled(false);
+	SetStatusText(TEXT("Joining session..."));
+	SessionsSubsystem->JoinSessionByIndex(IndexToJoin);
+}
+
+void UMainMenuWidget::HandleCancelPasswordClicked()
+{
+	ClosePasswordPopup();
 }
 
 void UMainMenuWidget::HandleLoginComplete(bool bWasSuccessful)
@@ -160,9 +301,11 @@ void UMainMenuWidget::HandleCreateSessionComplete(bool bWasSuccessful)
 void UMainMenuWidget::HandleFindSessionsComplete(bool bWasSuccessful, const TArray<FServerInfo>& FoundSessions)
 {
 	SetButtonsEnabled(true);
+	CachedFoundSessions = FoundSessions;
 
 	if (!bWasSuccessful)
 	{
+		CachedFoundSessions.Empty();
 		SetStatusText(TEXT("Failed to search sessions."));
 		return;
 	}

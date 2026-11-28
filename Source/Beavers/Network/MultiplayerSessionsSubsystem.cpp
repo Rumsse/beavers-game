@@ -1,5 +1,6 @@
 ﻿#include "Network/MultiplayerSessionsSubsystem.h"
 #include "OnlineSubsystem.h"
+#include "OnlineSubsystemUtils.h"
 #include "Online/OnlineSessionNames.h"
 #include "Interfaces/OnlineIdentityInterface.h"
 #include "Engine/World.h"
@@ -7,12 +8,19 @@
 #include "GameFramework/PlayerController.h"
 
 static const FName KEY_SERVER_NAME(TEXT("SERVER_NAME"));
+static const FName KEY_SERVER_PASSWORD(TEXT("SERVER_PASSWORD"));
+
+static bool IsLanSubsystem(UWorld* World)
+{
+	const IOnlineSubsystem* Subsystem = Online::GetSubsystem(World);
+	return Subsystem && Subsystem->GetSubsystemName() == FName(TEXT("NULL"));
+}
 
 void UMultiplayerSessionsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 
-	if (IOnlineSubsystem* Subsystem = IOnlineSubsystem::Get())
+	if (IOnlineSubsystem* Subsystem = Online::GetSubsystem(GetWorld()))
 	{
 		SessionInterface = Subsystem->GetSessionInterface();
 		UE_LOG(LogTemp, Log, TEXT("OnlineSubsystem initialized: %s"), *Subsystem->GetSubsystemName().ToString());
@@ -21,7 +29,7 @@ void UMultiplayerSessionsSubsystem::Initialize(FSubsystemCollectionBase& Collect
 
 void UMultiplayerSessionsSubsystem::Deinitialize()
 {
-	if (IOnlineSubsystem* Subsystem = IOnlineSubsystem::Get())
+	if (IOnlineSubsystem* Subsystem = Online::GetSubsystem(GetWorld()))
 	{
 		if (IOnlineIdentityPtr Identity = Subsystem->GetIdentityInterface())
 		{
@@ -41,10 +49,17 @@ void UMultiplayerSessionsSubsystem::Deinitialize()
 
 void UMultiplayerSessionsSubsystem::Login()
 {
-	IOnlineSubsystem* Subsystem = IOnlineSubsystem::Get();
+	IOnlineSubsystem* Subsystem = Online::GetSubsystem(GetWorld());
 	if (!Subsystem)
 	{
 		OnLoginComplete.Broadcast(false);
+		return;
+	}
+
+	if (IsLanSubsystem(GetWorld()))
+	{
+		UE_LOG(LogTemp, Log, TEXT("OnlineSubsystemNull (LAN) active - skipping EOS login."));
+		OnLoginComplete.Broadcast(true);
 		return;
 	}
 
@@ -73,7 +88,7 @@ void UMultiplayerSessionsSubsystem::Login()
 	}
 }
 
-void UMultiplayerSessionsSubsystem::CreateSession(int32 MaxPlayers, FString ServerName, FString LobbyMapPath)
+void UMultiplayerSessionsSubsystem::CreateSession(int32 MaxPlayers, FString ServerName, FString Password, FString LobbyMapPath)
 {
 	if (!SessionInterface.IsValid())
 	{
@@ -92,15 +107,23 @@ void UMultiplayerSessionsSubsystem::CreateSession(int32 MaxPlayers, FString Serv
 		FOnCreateSessionCompleteDelegate::CreateUObject(this, &ThisClass::HandleCreateSessionComplete)
 	);
 
+	const bool bIsLan = IsLanSubsystem(GetWorld());
+
 	TSharedPtr<FOnlineSessionSettings> SessionSettings = MakeShareable(new FOnlineSessionSettings());
-	SessionSettings->bIsLANMatch = false;
+	SessionSettings->bIsLANMatch = bIsLan;
 	SessionSettings->NumPublicConnections = MaxPlayers;
 	SessionSettings->bAllowJoinInProgress = true;
-	SessionSettings->bAllowJoinViaPresence = true;
+	SessionSettings->bAllowJoinViaPresence = !bIsLan;
 	SessionSettings->bShouldAdvertise = true;
-	SessionSettings->bUsesPresence = true;
-	SessionSettings->bUseLobbiesIfAvailable = true;
+	SessionSettings->bUsesPresence = !bIsLan;
+	SessionSettings->bUseLobbiesIfAvailable = !bIsLan;
 	SessionSettings->Set(KEY_SERVER_NAME, ServerName, EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
+	SessionSettings->Set(KEY_SERVER_PASSWORD, Password, EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
+
+	UE_LOG(LogTemp, Log, TEXT("Creating session '%s' | LAN: %s | Password protected: %s"),
+		*ServerName,
+		bIsLan ? TEXT("Yes") : TEXT("No"),
+		Password.IsEmpty() ? TEXT("No") : TEXT("Yes"));
 
 	const ULocalPlayer* LocalPlayer = GetGameInstance()->GetFirstGamePlayer();
 	if (!LocalPlayer)
@@ -130,10 +153,16 @@ void UMultiplayerSessionsSubsystem::FindSessions(int32 MaxSearchResults)
 		FOnFindSessionsCompleteDelegate::CreateUObject(this, &ThisClass::HandleFindSessionsComplete)
 	);
 
+	const bool bIsLan = IsLanSubsystem(GetWorld());
+
 	LastSessionSearch = MakeShareable(new FOnlineSessionSearch());
 	LastSessionSearch->MaxSearchResults = MaxSearchResults;
-	LastSessionSearch->bIsLanQuery = false;
-	LastSessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+	LastSessionSearch->bIsLanQuery = bIsLan;
+
+	if (!bIsLan)
+	{
+		LastSessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+	}
 
 	const ULocalPlayer* LocalPlayer = GetGameInstance()->GetFirstGamePlayer();
 	if (!LocalPlayer)
@@ -189,7 +218,7 @@ void UMultiplayerSessionsSubsystem::DestroySession()
 
 void UMultiplayerSessionsSubsystem::HandleLoginComplete(int32 LocalUserNum, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error)
 {
-	if (IOnlineSubsystem* Subsystem = IOnlineSubsystem::Get())
+	if (IOnlineSubsystem* Subsystem = Online::GetSubsystem(GetWorld()))
 	{
 		if (IOnlineIdentityPtr Identity = Subsystem->GetIdentityInterface())
 		{
@@ -250,6 +279,19 @@ void UMultiplayerSessionsSubsystem::HandleFindSessionsComplete(bool bWasSuccessf
 			{
 				Info.ServerName = SearchResult.Session.OwningUserName;
 			}
+
+			FString FoundPassword;
+			if (SearchResult.Session.SessionSettings.Get(KEY_SERVER_PASSWORD, FoundPassword) && !FoundPassword.IsEmpty())
+			{
+				Info.bIsPasswordProtected = true;
+				Info.ServerPassword = FoundPassword;
+			}
+
+			UE_LOG(LogTemp, Log, TEXT("Found server '%s' | Players: %d/%d | Private: %s"),
+				*Info.ServerName,
+				Info.CurrentPlayers,
+				Info.MaxPlayers,
+				Info.bIsPasswordProtected ? TEXT("Yes") : TEXT("No"));
 
 			Results.Add(Info);
 		}

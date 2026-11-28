@@ -25,6 +25,12 @@ struct FServerInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "Network|Sessions")
 	int32 Ping = 0;
+	
+	UPROPERTY(BlueprintReadOnly, Category = "Network|Sessions")
+	bool bIsPasswordProtected = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Network|Sessions")
+	FString ServerPassword;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBeaversLoginComplete, bool, bWasSuccessful);
@@ -45,7 +51,7 @@ public:
 	void Login();
 
 	UFUNCTION(BlueprintCallable, Category = "Network|Sessions")
-	void CreateSession(int32 MaxPlayers = 4, FString ServerName = TEXT("Beavers Room"), FString LobbyMapPath = TEXT("/Game/Maps/M_Lobby"));
+	void CreateSession(int32 MaxPlayers = 4, FString ServerName = TEXT("Beavers Room"), FString Password = TEXT(""), FString LobbyMapPath = TEXT("/Game/Maps/M_Lobby"));
 
 	UFUNCTION(BlueprintCallable, Category = "Network|Sessions")
 	void FindSessions(int32 MaxSearchResults = 20);

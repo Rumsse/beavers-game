@@ -6,9 +6,11 @@
 #include "MainMenuWidget.generated.h"
 
 class UButton;
+class UCheckBox;
 class UEditableTextBox;
 class UScrollBox;
 class UTextBlock;
+class UWidget;
 class UServerRowWidget;
 
 UCLASS()
@@ -44,6 +46,27 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> StatusText;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UCheckBox> PasswordCheckBox;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UEditableTextBox> PasswordInput;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UWidget> PasswordPopupPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UEditableTextBox> PopupPasswordInput;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> ConfirmPasswordButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> CancelPasswordButton;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> PopupErrorText;
+
 private:
 	UFUNCTION()
 	void HandleHostClicked();
@@ -53,6 +76,15 @@ private:
 
 	UFUNCTION()
 	void HandleJoinRowClicked(int32 SessionIndex);
+
+	UFUNCTION()
+	void HandlePasswordCheckChanged(bool bIsChecked);
+
+	UFUNCTION()
+	void HandleConfirmPasswordClicked();
+
+	UFUNCTION()
+	void HandleCancelPasswordClicked();
 
 	UFUNCTION()
 	void HandleLoginComplete(bool bWasSuccessful);
@@ -66,9 +98,14 @@ private:
 	UFUNCTION()
 	void HandleJoinSessionComplete(bool bWasSuccessful);
 
+	void OpenPasswordPopup(int32 SessionIndex);
+	void ClosePasswordPopup();
 	void SetButtonsEnabled(bool bEnabled);
 	void SetStatusText(const FString& Message);
 
 	UPROPERTY()
 	TObjectPtr<UMultiplayerSessionsSubsystem> SessionsSubsystem;
+
+	TArray<FServerInfo> CachedFoundSessions;
+	int32 PendingJoinSessionIndex = INDEX_NONE;
 };
