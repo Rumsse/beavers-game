@@ -6,11 +6,23 @@ void AMainPlayerController::RequestAddScore()
 	Server_AddScore();
 }
 
+void AMainPlayerController::RequestToggleReady()
+{
+	Server_ToggleReady();
+}
+
 void AMainPlayerController::Server_AddScore_Implementation()
 {
-	AMainPlayerState* MainPS = GetPlayerState<AMainPlayerState>();
-	if (!MainPS)
-		return;
+	if (AMainPlayerState* MainPS = GetPlayerState<AMainPlayerState>())
+	{
+		MainPS->AddScore(1);
+	}
+}
 
-	MainPS->AddScore(1);
+void AMainPlayerController::Server_ToggleReady_Implementation()
+{
+	if (AMainPlayerState* MainPS = GetPlayerState<AMainPlayerState>())
+	{
+		MainPS->SetReady(!MainPS->IsReady());
+	}
 }

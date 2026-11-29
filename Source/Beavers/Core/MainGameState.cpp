@@ -1,5 +1,18 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "Core/MainGameState.h"
 
+void AMainGameState::AddPlayerState(APlayerState* PlayerState)
+{
+	Super::AddPlayerState(PlayerState);
+	NotifyLobbyUpdated();
+}
+
+void AMainGameState::RemovePlayerState(APlayerState* PlayerState)
+{
+	Super::RemovePlayerState(PlayerState);
+	NotifyLobbyUpdated();
+}
+
+void AMainGameState::NotifyLobbyUpdated()
+{
+	OnLobbyUpdated.Broadcast();
+}

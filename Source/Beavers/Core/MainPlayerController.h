@@ -13,7 +13,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Network|Test")
 	void RequestAddScore();
 
+	UFUNCTION(BlueprintCallable, Category = "Lobby")
+	void RequestToggleReady();
+
 private:
 	UFUNCTION(Server, Reliable)
 	void Server_AddScore();
+
+	UFUNCTION(Server, Reliable)
+	void Server_ToggleReady();
 };
