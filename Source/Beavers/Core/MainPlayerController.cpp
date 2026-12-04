@@ -1,5 +1,7 @@
 #include "Core/MainPlayerController.h"
 #include "Core/MainPlayerState.h"
+#include "Core/LobbyGameMode.h"
+#include "Engine/World.h"
 
 void AMainPlayerController::RequestAddScore()
 {
@@ -9,6 +11,22 @@ void AMainPlayerController::RequestAddScore()
 void AMainPlayerController::RequestToggleReady()
 {
 	Server_ToggleReady();
+}
+
+void AMainPlayerController::RequestStartGame()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		if (ALobbyGameMode* LobbyGM = World->GetAuthGameMode<ALobbyGameMode>())
+		{
+			LobbyGM->StartGame();
+		}
+	}
 }
 
 void AMainPlayerController::Server_AddScore_Implementation()

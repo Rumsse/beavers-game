@@ -15,12 +15,16 @@ public:
 
 	void AddScore(int32 Amount);
 	void SetReady(bool bNewReady);
+	void SetIsHost(bool bNewIsHost);
 
 	UFUNCTION(BlueprintPure, Category = "Player|Score")
 	int32 GetPlayerScore() const { return PlayerScore; }
 
 	UFUNCTION(BlueprintPure, Category = "Lobby")
 	bool IsReady() const { return bIsReady; }
+
+	UFUNCTION(BlueprintPure, Category = "Lobby")
+	bool IsHost() const { return bIsHost; }
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_PlayerScore)
@@ -29,11 +33,17 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_IsReady)
 	bool bIsReady = false;
 
+	UPROPERTY(ReplicatedUsing = OnRep_IsHost)
+	bool bIsHost = false;
+
 	UFUNCTION()
 	void OnRep_PlayerScore();
 
 	UFUNCTION()
 	void OnRep_IsReady();
+
+	UFUNCTION()
+	void OnRep_IsHost();
 
 	void NotifyLobbyUpdated() const;
 };

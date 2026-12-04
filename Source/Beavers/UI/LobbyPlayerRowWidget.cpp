@@ -1,11 +1,14 @@
 ﻿#include "UI/LobbyPlayerRowWidget.h"
 #include "Components/TextBlock.h"
 
-void ULobbyPlayerRowWidget::Setup(const FString& PlayerName, bool bIsReady)
+void ULobbyPlayerRowWidget::Setup(const FString& PlayerName, bool bIsReady, bool bIsHost)
 {
 	if (PlayerNameText)
 	{
-		PlayerNameText->SetText(FText::FromString(PlayerName));
+		const FString DisplayName = bIsHost
+			? FString::Printf(TEXT("%s [HOST]"), *PlayerName)
+			: PlayerName;
+		PlayerNameText->SetText(FText::FromString(DisplayName));
 	}
 
 	if (ReadyStatusText)

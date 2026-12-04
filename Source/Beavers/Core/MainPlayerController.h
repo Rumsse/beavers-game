@@ -16,6 +16,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Lobby")
 	void RequestToggleReady();
 
+	UFUNCTION(BlueprintCallable, Category = "Lobby")
+	void RequestStartGame();
+
 private:
 	UFUNCTION(Server, Reliable)
 	void Server_AddScore();

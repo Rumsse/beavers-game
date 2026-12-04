@@ -9,6 +9,7 @@ void AMainPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 
 	DOREPLIFETIME(AMainPlayerState, PlayerScore);
 	DOREPLIFETIME(AMainPlayerState, bIsReady);
+	DOREPLIFETIME(AMainPlayerState, bIsHost);
 }
 
 void AMainPlayerState::OnRep_PlayerName()
@@ -39,6 +40,17 @@ void AMainPlayerState::SetReady(bool bNewReady)
 	OnRep_IsReady();
 }
 
+void AMainPlayerState::SetIsHost(bool bNewIsHost)
+{
+	if (!HasAuthority() || bIsHost == bNewIsHost)
+	{
+		return;
+	}
+
+	bIsHost = bNewIsHost;
+	OnRep_IsHost();
+}
+
 void AMainPlayerState::OnRep_PlayerScore()
 {
 	UE_LOG(LogTemp, Log, TEXT("[%s] Player %s score updated: %d"),
@@ -48,6 +60,11 @@ void AMainPlayerState::OnRep_PlayerScore()
 }
 
 void AMainPlayerState::OnRep_IsReady()
+{
+	NotifyLobbyUpdated();
+}
+
+void AMainPlayerState::OnRep_IsHost()
 {
 	NotifyLobbyUpdated();
 }

@@ -7,6 +7,7 @@
 class AGameStateBase;
 class AMainGameState;
 class UButton;
+class ULevel;
 class UScrollBox;
 class UTextBlock;
 class ULobbyPlayerRowWidget;
@@ -33,7 +34,13 @@ protected:
 	TObjectPtr<UButton> ReadyButton;
 
 	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> StartButton;
+
+	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> LeaveButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> PlayersCountText;
 
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> ReadyButtonText;
@@ -43,6 +50,9 @@ private:
 	void HandleReadyClicked();
 
 	UFUNCTION()
+	void HandleStartClicked();
+
+	UFUNCTION()
 	void HandleLeaveClicked();
 
 	UFUNCTION()
@@ -50,7 +60,10 @@ private:
 
 	void HandleGameStateSet(AGameStateBase* GameStateBase);
 	void BindToGameState(AMainGameState* GameState);
+	void HandleLevelRemovedFromWorld(ULevel* InLevel, UWorld* InWorld);
 
 	TWeakObjectPtr<AMainGameState> CachedGameState;
+	TWeakObjectPtr<ULevel> LobbyLevel;
 	FDelegateHandle GameStateSetDelegateHandle;
+	FDelegateHandle LevelRemovedDelegateHandle;
 };

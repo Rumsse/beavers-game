@@ -12,7 +12,7 @@ class BEAVERS_API ULobbyPlayerRowWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void Setup(const FString& PlayerName, bool bIsReady);
+	void Setup(const FString& PlayerName, bool bIsReady, bool bIsHost);
 
 protected:
 	UPROPERTY(meta = (BindWidget))
