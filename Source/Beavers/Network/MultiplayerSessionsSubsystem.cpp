@@ -77,8 +77,8 @@ void UMultiplayerSessionsSubsystem::Login()
 	);
 
 	FOnlineAccountCredentials Credentials;
-	Credentials.Type = TEXT("deviceid");
-	Credentials.Id = FPlatformMisc::GetDeviceId();
+	Credentials.Type = TEXT("accountportal");
+	Credentials.Id = TEXT("");
 	Credentials.Token = TEXT("");
 
 	if (!Identity->Login(0, Credentials))
