@@ -1,4 +1,5 @@
 ﻿#include "Arena/ArenaBounds.h"
+#include "Camera/CameraActor.h"
 #include "Components/BoxComponent.h"
 
 AArenaBounds::AArenaBounds()

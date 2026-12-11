@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 
 static const FName KEY_SERVER_NAME(TEXT("SERVER_NAME"));
 static const FName KEY_SERVER_PASSWORD(TEXT("SERVER_PASSWORD"));
@@ -246,7 +247,7 @@ void UMultiplayerSessionsSubsystem::HandleCreateSessionComplete(FName SessionNam
 
 	if (UWorld* World = GetWorld())
 	{
-		World->ServerTravel(PendingLobbyMapPath + TEXT("?listen"));
+		UGameplayStatics::OpenLevel(World, FName(*PendingLobbyMapPath), true, TEXT("listen"));
 	}
 }
 
@@ -309,6 +310,11 @@ void UMultiplayerSessionsSubsystem::HandleJoinSessionComplete(FName SessionName,
 	}
 
 	const bool bSuccess = (Result == EOnJoinSessionCompleteResult::Success);
+	if (!bSuccess)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HandleJoinSessionComplete failed: %s"), LexToString(Result));
+	}
+
 	OnJoinSessionComplete.Broadcast(bSuccess);
 
 	if (!bSuccess)
@@ -319,6 +325,7 @@ void UMultiplayerSessionsSubsystem::HandleJoinSessionComplete(FName SessionName,
 	FString ConnectAddress;
 	if (!SessionInterface->GetResolvedConnectString(NAME_GameSession, ConnectAddress))
 	{
+		UE_LOG(LogTemp, Warning, TEXT("Failed to resolve connect string for session."));
 		return;
 	}
 

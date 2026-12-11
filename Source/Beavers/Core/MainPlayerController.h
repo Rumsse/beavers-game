@@ -10,6 +10,12 @@ class BEAVERS_API AMainPlayerController : public APlayerController
 	GENERATED_BODY()
 
 public:
+	virtual void AutoManageActiveCameraTarget(AActor* SuggestedTarget) override;
+	virtual void AcknowledgePossession(APawn* P) override;
+
+	UFUNCTION(BlueprintCallable, Category = "Camera")
+	void ApplyArenaCamera();
+
 	UFUNCTION(BlueprintCallable, Category = "Network|Test")
 	void RequestAddScore();
 
@@ -20,6 +26,8 @@ public:
 	void RequestStartGame();
 
 private:
+	AActor* FindArenaCamera() const;
+
 	UFUNCTION(Server, Reliable)
 	void Server_AddScore();
 

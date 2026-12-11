@@ -14,6 +14,7 @@ public:
 	virtual void OnRep_PlayerName() override;
 
 	void AddScore(int32 Amount);
+	void ResetScore();
 	void SetReady(bool bNewReady);
 	void SetIsHost(bool bNewIsHost);
 

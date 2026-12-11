@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "ArenaBounds.generated.h"
 
+class ACameraActor;
 class UBoxComponent;
 
 UCLASS()
@@ -26,7 +27,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Arena")
 	UBoxComponent* GetBoundsBox() const { return BoundsBox; }
 
+	UFUNCTION(BlueprintPure, Category = "Arena")
+	ACameraActor* GetArenaCamera() const { return ArenaCamera; }
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arena")
 	TObjectPtr<UBoxComponent> BoundsBox;
+
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "Arena")
+	TObjectPtr<ACameraActor> ArenaCamera;
 };

@@ -29,6 +29,17 @@ void AMainPlayerState::AddScore(int32 Amount)
 	OnRep_PlayerScore();
 }
 
+void AMainPlayerState::ResetScore()
+{
+	if (!HasAuthority() || PlayerScore == 0)
+	{
+		return;
+	}
+
+	PlayerScore = 0;
+	OnRep_PlayerScore();
+}
+
 void AMainPlayerState::SetReady(bool bNewReady)
 {
 	if (!HasAuthority() || bIsReady == bNewReady)
@@ -57,6 +68,14 @@ void AMainPlayerState::OnRep_PlayerScore()
 		HasAuthority() ? TEXT("Server") : TEXT("Client"),
 		*GetPlayerName(),
 		PlayerScore);
+
+	if (const UWorld* World = GetWorld())
+	{
+		if (AMainGameState* GS = World->GetGameState<AMainGameState>())
+		{
+			GS->NotifyScoreboardUpdated();
+		}
+	}
 }
 
 void AMainPlayerState::OnRep_IsReady()
