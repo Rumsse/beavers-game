@@ -120,6 +120,7 @@ void UMultiplayerSessionsSubsystem::CreateSession(int32 MaxPlayers, FString Serv
 	SessionSettings->bUseLobbiesIfAvailable = !bIsLan;
 	SessionSettings->Set(KEY_SERVER_NAME, ServerName, EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
 	SessionSettings->Set(KEY_SERVER_PASSWORD, Password, EOnlineDataAdvertisementType::ViaOnlineServiceAndPing);
+	SessionSettings->Set(SEARCH_KEYWORDS, FString(TEXT("BeaversMatch")), EOnlineDataAdvertisementType::ViaOnlineService);
 
 	UE_LOG(LogTemp, Log, TEXT("Creating session '%s' | LAN: %s | Password protected: %s"),
 		*ServerName,
@@ -163,6 +164,7 @@ void UMultiplayerSessionsSubsystem::FindSessions(int32 MaxSearchResults)
 	if (!bIsLan)
 	{
 		LastSessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
+		LastSessionSearch->QuerySettings.Set(SEARCH_KEYWORDS, FString(TEXT("BeaversMatch")), EOnlineComparisonOp::Equals);
 	}
 
 	const ULocalPlayer* LocalPlayer = GetGameInstance()->GetFirstGamePlayer();
