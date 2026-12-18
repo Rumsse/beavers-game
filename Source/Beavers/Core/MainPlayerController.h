@@ -16,20 +16,23 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Camera")
 	void ApplyArenaCamera();
 
-	UFUNCTION(BlueprintCallable, Category = "Network|Test")
-	void RequestAddScore();
-
 	UFUNCTION(BlueprintCallable, Category = "Lobby")
 	void RequestToggleReady();
 
 	UFUNCTION(BlueprintCallable, Category = "Lobby")
 	void RequestStartGame();
+	
+	UFUNCTION(BlueprintCallable, Category = "Match")
+	void RequestRestartMinigame();
+
+	UFUNCTION(BlueprintCallable, Category = "Match")
+	void RequestNextMinigame();
+
+	UFUNCTION(BlueprintCallable, Category = "Match")
+	void RequestReturnToLobby();
 
 private:
 	AActor* FindArenaCamera() const;
-
-	UFUNCTION(Server, Reliable)
-	void Server_AddScore();
 
 	UFUNCTION(Server, Reliable)
 	void Server_ToggleReady();

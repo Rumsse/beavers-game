@@ -1,6 +1,7 @@
 #include "Core/MainPlayerController.h"
 #include "Core/MainPlayerState.h"
 #include "Core/LobbyGameMode.h"
+#include "Core/MatchGameMode.h"
 #include "Arena/ArenaBounds.h"
 #include "Camera/CameraActor.h"
 #include "Engine/World.h"
@@ -58,11 +59,6 @@ AActor* AMainPlayerController::FindArenaCamera() const
 	return nullptr;
 }
 
-void AMainPlayerController::RequestAddScore()
-{
-	Server_AddScore();
-}
-
 void AMainPlayerController::RequestToggleReady()
 {
 	Server_ToggleReady();
@@ -84,11 +80,51 @@ void AMainPlayerController::RequestStartGame()
 	}
 }
 
-void AMainPlayerController::Server_AddScore_Implementation()
+void AMainPlayerController::RequestRestartMinigame()
 {
-	if (AMainPlayerState* MainPS = GetPlayerState<AMainPlayerState>())
+	if (!HasAuthority())
 	{
-		MainPS->AddScore(1);
+		return;
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		if (AMatchGameMode* MatchGM = World->GetAuthGameMode<AMatchGameMode>())
+		{
+			MatchGM->RestartCurrentMinigame();
+		}
+	}
+}
+
+void AMainPlayerController::RequestNextMinigame()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		if (AMatchGameMode* MatchGM = World->GetAuthGameMode<AMatchGameMode>())
+		{
+			MatchGM->StartNextRandomMinigame();
+		}
+	}
+}
+
+void AMainPlayerController::RequestReturnToLobby()
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		if (AMatchGameMode* MatchGM = World->GetAuthGameMode<AMatchGameMode>())
+		{
+			MatchGM->ReturnToLobby();
+		}
 	}
 }
 

@@ -5,6 +5,21 @@
 #include "Minigames/MinigameTypes.h"
 #include "MainGameState.generated.h"
 
+class UMinigameDataAsset;
+class UUserWidget;
+
+USTRUCT(BlueprintType)
+struct FRoundResultData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "Match")
+	ERoundOutcome Outcome = ERoundOutcome::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Match")
+	FString WinnerName;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLobbyUpdated);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMatchPhaseChanged, EMatchPhase, NewPhase);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMatchTimerUpdated, int32, RemainingSeconds);
@@ -20,9 +35,8 @@ public:
 	virtual void AddPlayerState(APlayerState* PlayerState) override;
 	virtual void RemovePlayerState(APlayerState* PlayerState) override;
 
-	// --- Lobby ---
 	void SetMaxPlayers(int32 NewMaxPlayers);
-	void NotifyLobbyUpdated();
+	void NotifyLobbyUpdated() const;
 
 	UFUNCTION(BlueprintPure, Category = "Lobby")
 	int32 GetMaxPlayers() const { return MaxPlayers; }
@@ -33,12 +47,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Lobby")
 	bool AreAllPlayersReady() const;
 
-	// --- Minigame Core ---
 	void SetMatchPhase(EMatchPhase NewPhase);
 	void SetRemainingTime(int32 NewTime);
-	void SetCurrentMinigameInfo(const FText& InName, const FText& InObjective, int32 InTargetScore);
-	void SetWinnerName(const FString& InWinnerName);
-	void NotifyScoreboardUpdated();
+	void SetCurrentMinigameData(UMinigameDataAsset* InData);
+	void SetRoundResult(ERoundOutcome InOutcome, const FString& InWinnerName);
+	void NotifyScoreboardUpdated() const;
 
 	UFUNCTION(BlueprintPure, Category = "Match")
 	EMatchPhase GetMatchPhase() const { return MatchPhase; }
@@ -50,16 +63,25 @@ public:
 	int32 GetRemainingTime() const { return RemainingTime; }
 
 	UFUNCTION(BlueprintPure, Category = "Match")
-	FText GetCurrentMinigameName() const { return CurrentMinigameName; }
+	UMinigameDataAsset* GetCurrentMinigameData() const { return CurrentMinigameData; }
 
 	UFUNCTION(BlueprintPure, Category = "Match")
-	FText GetCurrentMinigameObjective() const { return CurrentMinigameObjective; }
+	FText GetCurrentMinigameName() const;
 
 	UFUNCTION(BlueprintPure, Category = "Match")
-	int32 GetTargetScore() const { return TargetScore; }
+	FText GetCurrentMinigameObjective() const;
 
 	UFUNCTION(BlueprintPure, Category = "Match")
-	FString GetWinnerName() const { return WinnerName; }
+	int32 GetTargetScore() const;
+
+	UFUNCTION(BlueprintPure, Category = "Match")
+	TSubclassOf<UUserWidget> GetCurrentMinigameHUDClass() const;
+
+	UFUNCTION(BlueprintPure, Category = "Match")
+	ERoundOutcome GetRoundOutcome() const { return RoundResult.Outcome; }
+
+	UFUNCTION(BlueprintPure, Category = "Match")
+	FString GetWinnerName() const { return RoundResult.WinnerName; }
 
 	UPROPERTY(BlueprintAssignable, Category = "Lobby")
 	FOnLobbyUpdated OnLobbyUpdated;
@@ -83,30 +105,24 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_RemainingTime)
 	int32 RemainingTime = 0;
 
-	UPROPERTY(ReplicatedUsing = OnRep_MinigameInfo)
-	FText CurrentMinigameName;
+	UPROPERTY(ReplicatedUsing = OnRep_MinigameData)
+	TObjectPtr<UMinigameDataAsset> CurrentMinigameData;
 
-	UPROPERTY(ReplicatedUsing = OnRep_MinigameInfo)
-	FText CurrentMinigameObjective;
-
-	UPROPERTY(ReplicatedUsing = OnRep_MinigameInfo)
-	int32 TargetScore = 0;
-
-	UPROPERTY(ReplicatedUsing = OnRep_WinnerName)
-	FString WinnerName;
+	UPROPERTY(ReplicatedUsing = OnRep_RoundResult)
+	FRoundResultData RoundResult;
 
 	UFUNCTION()
 	void OnRep_MaxPlayers();
 
 	UFUNCTION()
-	void OnRep_MatchPhase();
+	void OnRep_MatchPhase() const;
 
 	UFUNCTION()
-	void OnRep_RemainingTime();
+	void OnRep_RemainingTime() const;
 
 	UFUNCTION()
-	void OnRep_MinigameInfo();
+	void OnRep_MinigameData();
 
 	UFUNCTION()
-	void OnRep_WinnerName();
+	void OnRep_RoundResult() const;
 };

@@ -11,3 +11,12 @@ enum class EMatchPhase : uint8
 	Playing     UMETA(DisplayName = "Playing"),
 	RoundOver   UMETA(DisplayName = "Round Over")
 };
+
+UENUM(BlueprintType)
+enum class ERoundOutcome : uint8
+{
+	None        UMETA(DisplayName = "None"),
+	Winner      UMETA(DisplayName = "Winner"),
+	Draw        UMETA(DisplayName = "Draw"),
+	Failed      UMETA(DisplayName = "Failed")
+};

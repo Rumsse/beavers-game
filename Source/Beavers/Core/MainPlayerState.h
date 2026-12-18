@@ -38,13 +38,13 @@ private:
 	bool bIsHost = false;
 
 	UFUNCTION()
-	void OnRep_PlayerScore();
+	void OnRep_PlayerScore() const;
 
 	UFUNCTION()
-	void OnRep_IsReady();
+	void OnRep_IsReady() const;
 
 	UFUNCTION()
-	void OnRep_IsHost();
+	void OnRep_IsHost() const;
 
 	void NotifyLobbyUpdated() const;
 };

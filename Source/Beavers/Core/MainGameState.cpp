@@ -1,5 +1,7 @@
 #include "Core/MainGameState.h"
 #include "Core/MainPlayerState.h"
+#include "Minigames/MinigameDataAsset.h"
+#include "Blueprint/UserWidget.h"
 #include "Net/UnrealNetwork.h"
 
 void AMainGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -9,10 +11,8 @@ void AMainGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AMainGameState, MaxPlayers);
 	DOREPLIFETIME(AMainGameState, MatchPhase);
 	DOREPLIFETIME(AMainGameState, RemainingTime);
-	DOREPLIFETIME(AMainGameState, CurrentMinigameName);
-	DOREPLIFETIME(AMainGameState, CurrentMinigameObjective);
-	DOREPLIFETIME(AMainGameState, TargetScore);
-	DOREPLIFETIME(AMainGameState, WinnerName);
+	DOREPLIFETIME(AMainGameState, CurrentMinigameData);
+	DOREPLIFETIME(AMainGameState, RoundResult);
 }
 
 void AMainGameState::AddPlayerState(APlayerState* PlayerState)
@@ -40,7 +40,7 @@ void AMainGameState::SetMaxPlayers(int32 NewMaxPlayers)
 	OnRep_MaxPlayers();
 }
 
-void AMainGameState::NotifyLobbyUpdated()
+void AMainGameState::NotifyLobbyUpdated() const
 {
 	OnLobbyUpdated.Broadcast();
 }
@@ -66,7 +66,7 @@ bool AMainGameState::AreAllPlayersReady() const
 
 void AMainGameState::SetMatchPhase(EMatchPhase NewPhase)
 {
-	if (!HasAuthority() || MatchPhase == NewPhase)
+	if (!HasAuthority())
 	{
 		return;
 	}
@@ -77,7 +77,7 @@ void AMainGameState::SetMatchPhase(EMatchPhase NewPhase)
 
 void AMainGameState::SetRemainingTime(int32 NewTime)
 {
-	if (!HasAuthority() || RemainingTime == NewTime)
+	if (!HasAuthority())
 	{
 		return;
 	}
@@ -86,33 +86,52 @@ void AMainGameState::SetRemainingTime(int32 NewTime)
 	OnRep_RemainingTime();
 }
 
-void AMainGameState::SetCurrentMinigameInfo(const FText& InName, const FText& InObjective, int32 InTargetScore)
+void AMainGameState::SetCurrentMinigameData(UMinigameDataAsset* InData)
 {
 	if (!HasAuthority())
 	{
 		return;
 	}
 
-	CurrentMinigameName = InName;
-	CurrentMinigameObjective = InObjective;
-	TargetScore = FMath::Max(0, InTargetScore);
-	OnRep_MinigameInfo();
+	CurrentMinigameData = InData;
+	OnRep_MinigameData();
 }
 
-void AMainGameState::SetWinnerName(const FString& InWinnerName)
+void AMainGameState::SetRoundResult(ERoundOutcome InOutcome, const FString& InWinnerName)
 {
 	if (!HasAuthority())
 	{
 		return;
 	}
 
-	WinnerName = InWinnerName;
-	OnRep_WinnerName();
+	RoundResult.Outcome = InOutcome;
+	RoundResult.WinnerName = InWinnerName;
+	OnRep_RoundResult();
 }
 
-void AMainGameState::NotifyScoreboardUpdated()
+void AMainGameState::NotifyScoreboardUpdated() const
 {
 	OnScoreboardUpdated.Broadcast();
+}
+
+FText AMainGameState::GetCurrentMinigameName() const
+{
+	return CurrentMinigameData ? CurrentMinigameData->DisplayName : FText::GetEmpty();
+}
+
+FText AMainGameState::GetCurrentMinigameObjective() const
+{
+	return CurrentMinigameData ? CurrentMinigameData->ObjectiveDescription : FText::GetEmpty();
+}
+
+int32 AMainGameState::GetTargetScore() const
+{
+	return CurrentMinigameData ? CurrentMinigameData->TargetScore : 0;
+}
+
+TSubclassOf<UUserWidget> AMainGameState::GetCurrentMinigameHUDClass() const
+{
+	return CurrentMinigameData ? CurrentMinigameData->MinigameHUDClass : nullptr;
 }
 
 void AMainGameState::OnRep_MaxPlayers()
@@ -120,24 +139,23 @@ void AMainGameState::OnRep_MaxPlayers()
 	NotifyLobbyUpdated();
 }
 
-void AMainGameState::OnRep_MatchPhase()
+void AMainGameState::OnRep_MatchPhase() const
 {
-	UE_LOG(LogTemp, Log, TEXT("[%s] MatchPhase -> %d"), HasAuthority() ? TEXT("Server") : TEXT("Client"), static_cast<int32>(MatchPhase));
 	OnMatchPhaseChanged.Broadcast(MatchPhase);
 }
 
-void AMainGameState::OnRep_RemainingTime()
+void AMainGameState::OnRep_RemainingTime() const
 {
-	UE_LOG(LogTemp, Log, TEXT("[%s] Timer: %ds"), HasAuthority() ? TEXT("Server") : TEXT("Client"), RemainingTime);
 	OnMatchTimerUpdated.Broadcast(RemainingTime);
 }
 
-void AMainGameState::OnRep_MinigameInfo()
+void AMainGameState::OnRep_MinigameData()
 {
 	OnMatchPhaseChanged.Broadcast(MatchPhase);
+	NotifyScoreboardUpdated();
 }
 
-void AMainGameState::OnRep_WinnerName()
+void AMainGameState::OnRep_RoundResult() const
 {
 	OnMatchPhaseChanged.Broadcast(MatchPhase);
 }

@@ -5,6 +5,7 @@
 #include "MinigameDataAsset.generated.h"
 
 class UMinigameRuleBase;
+class UUserWidget;
 
 UCLASS(BlueprintType)
 class BEAVERS_API UMinigameDataAsset : public UDataAsset
@@ -26,4 +27,7 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Minigame")
 	TSubclassOf<UMinigameRuleBase> RuleClass;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Minigame|UI")
+	TSubclassOf<UUserWidget> MinigameHUDClass;
 };

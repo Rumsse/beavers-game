@@ -12,12 +12,6 @@ void AMainPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(AMainPlayerState, bIsHost);
 }
 
-void AMainPlayerState::OnRep_PlayerName()
-{
-	Super::OnRep_PlayerName();
-	NotifyLobbyUpdated();
-}
-
 void AMainPlayerState::AddScore(int32 Amount)
 {
 	if (!HasAuthority())
@@ -62,12 +56,10 @@ void AMainPlayerState::SetIsHost(bool bNewIsHost)
 	OnRep_IsHost();
 }
 
-void AMainPlayerState::OnRep_PlayerScore()
+void AMainPlayerState::OnRep_PlayerName()
 {
-	UE_LOG(LogTemp, Log, TEXT("[%s] Player %s score updated: %d"),
-		HasAuthority() ? TEXT("Server") : TEXT("Client"),
-		*GetPlayerName(),
-		PlayerScore);
+	Super::OnRep_PlayerName();
+	NotifyLobbyUpdated();
 
 	if (const UWorld* World = GetWorld())
 	{
@@ -78,12 +70,23 @@ void AMainPlayerState::OnRep_PlayerScore()
 	}
 }
 
-void AMainPlayerState::OnRep_IsReady()
+void AMainPlayerState::OnRep_PlayerScore() const
+{
+	if (const UWorld* World = GetWorld())
+	{
+		if (AMainGameState* GS = World->GetGameState<AMainGameState>())
+		{
+			GS->NotifyScoreboardUpdated();
+		}
+	}
+}
+
+void AMainPlayerState::OnRep_IsReady() const
 {
 	NotifyLobbyUpdated();
 }
 
-void AMainPlayerState::OnRep_IsHost()
+void AMainPlayerState::OnRep_IsHost() const
 {
 	NotifyLobbyUpdated();
 }
