@@ -44,7 +44,6 @@ void AMatchGameMode::StartNextRandomMinigame()
 	UMinigameDataAsset* NextMinigame = PickNextRandomMinigame();
 	if (!NextMinigame)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("AMatchGameMode: MinigamePool is empty! Add at least one UMinigameDataAsset in BP_MatchGameMode."));
 		return;
 	}
 
@@ -129,7 +128,7 @@ UMinigameDataAsset* AMatchGameMode::PickNextRandomMinigame()
 	{
 		return nullptr;
 	}
-	
+
 	TArray<int32> CandidateIndices;
 	for (int32 i = 0; i < RemainingPool.Num(); ++i)
 	{
@@ -164,8 +163,8 @@ void AMatchGameMode::BeginRoundWithData(UMinigameDataAsset* Data)
 
 	if (AMainGameState* GS = GetGameState<AMainGameState>())
 	{
-		GS->SetCurrentMinigameInfo(Data->DisplayName, Data->ObjectiveDescription, Data->TargetScore);
-		GS->SetWinnerName(TEXT(""));
+		GS->SetCurrentMinigameData(Data);
+		GS->SetRoundResult(ERoundOutcome::None, TEXT(""));
 		GS->SetMatchPhase(EMatchPhase::Countdown);
 
 		CurrentTimerSeconds = CountdownSeconds;
@@ -231,16 +230,19 @@ void AMatchGameMode::HandleRoundTick()
 
 	if (CurrentTimerSeconds <= 0)
 	{
-		FinishRound(DetermineLeader());
+		ERoundOutcome Outcome = ERoundOutcome::Failed;
+		AMainPlayerState* Winner = nullptr;
+		DetermineRoundResult(Outcome, Winner);
+		FinishRound(Outcome, Winner);
 	}
 }
 
 void AMatchGameMode::HandleMinigameEnded(AMainPlayerState* Winner)
 {
-	FinishRound(Winner);
+	FinishRound(Winner ? ERoundOutcome::Winner : ERoundOutcome::Failed, Winner);
 }
 
-void AMatchGameMode::FinishRound(AMainPlayerState* Winner)
+void AMatchGameMode::FinishRound(ERoundOutcome Outcome, AMainPlayerState* Winner)
 {
 	AMainGameState* GS = GetGameState<AMainGameState>();
 	if (!GS || GS->GetMatchPhase() == EMatchPhase::RoundOver)
@@ -252,11 +254,9 @@ void AMatchGameMode::FinishRound(AMainPlayerState* Winner)
 	CleanupActiveRule();
 	StopAllPlayersMovement();
 
-	const FString WinnerLabel = Winner ? Winner->GetPlayerName() : TEXT("Draw");
-	GS->SetWinnerName(WinnerLabel);
+	const FString WinnerLabel = Winner ? Winner->GetPlayerName() : TEXT("");
+	GS->SetRoundResult(Outcome, WinnerLabel);
 	GS->SetMatchPhase(EMatchPhase::RoundOver);
-
-	UE_LOG(LogTemp, Log, TEXT("Round Over! Winner: %s"), *WinnerLabel);
 }
 
 void AMatchGameMode::CleanupActiveRule()
@@ -338,16 +338,18 @@ void AMatchGameMode::StopAllPlayersMovement() const
 	}
 }
 
-AMainPlayerState* AMatchGameMode::DetermineLeader() const
+void AMatchGameMode::DetermineRoundResult(ERoundOutcome& OutOutcome, AMainPlayerState*& OutWinner) const
 {
+	OutOutcome = ERoundOutcome::Failed;
+	OutWinner = nullptr;
+
 	const AMainGameState* GS = GetGameState<AMainGameState>();
 	if (!GS || GS->PlayerArray.IsEmpty())
 	{
-		return nullptr;
+		return;
 	}
 
-	AMainPlayerState* BestPlayer = nullptr;
-	int32 BestScore = MIN_int32;
+	int32 BestScore = 0;
 	bool bIsTie = false;
 
 	for (APlayerState* PS : GS->PlayerArray)
@@ -362,16 +364,29 @@ AMainPlayerState* AMatchGameMode::DetermineLeader() const
 		if (Score > BestScore)
 		{
 			BestScore = Score;
-			BestPlayer = MainPS;
+			OutWinner = MainPS;
 			bIsTie = false;
 		}
-		else if (Score == BestScore)
+		else if (Score == BestScore && BestScore > 0)
 		{
 			bIsTie = true;
 		}
 	}
 
-	return bIsTie ? nullptr : BestPlayer;
+	if (BestScore <= 0)
+	{
+		OutWinner = nullptr;
+		OutOutcome = ERoundOutcome::Failed;
+	}
+	else if (bIsTie)
+	{
+		OutWinner = nullptr;
+		OutOutcome = ERoundOutcome::Draw;
+	}
+	else
+	{
+		OutOutcome = ERoundOutcome::Winner;
+	}
 }
 
 AArenaBounds* AMatchGameMode::FindArenaBounds() const

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/MainGameMode.h"
+#include "Minigames/MinigameTypes.h"
 #include "MatchGameMode.generated.h"
 
 class AArenaBounds;
@@ -35,7 +36,7 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match|Timing", meta = (ClampMin = "1"))
 	int32 CountdownSeconds = 3;
-	
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Match|Timing", meta = (ClampMin = "0.1"))
 	float InitialStartDelay = 1.5f;
 
@@ -46,7 +47,7 @@ private:
 	UMinigameDataAsset* PickNextRandomMinigame();
 	void BeginRoundWithData(UMinigameDataAsset* Data);
 	void StartGameplayPhase();
-	void FinishRound(AMainPlayerState* Winner);
+	void FinishRound(ERoundOutcome Outcome, AMainPlayerState* Winner);
 
 	void HandleCountdownTick();
 	void HandleRoundTick();
@@ -55,7 +56,7 @@ private:
 	void CleanupActiveRule();
 	void ResetPlayersForNewRound();
 	void StopAllPlayersMovement() const;
-	AMainPlayerState* DetermineLeader() const;
+	void DetermineRoundResult(ERoundOutcome& OutOutcome, AMainPlayerState*& OutWinner) const;
 	AArenaBounds* FindArenaBounds() const;
 
 	UPROPERTY()
