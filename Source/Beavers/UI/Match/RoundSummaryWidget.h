@@ -41,12 +41,19 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UWidget> WaitingForHostText;
 
+	/** Optional countdown text showing auto-advance time until next roulette / Match Over screen. */
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> NextRoundTimerText;
+
 private:
 	void HandleGameStateSet(AGameStateBase* GameStateBase);
 	void BindToGameState(AMainGameState* GameState);
 
 	UFUNCTION()
 	void HandleMatchPhaseChanged(EMatchPhase NewPhase);
+
+	UFUNCTION()
+	void HandleTimerUpdated(int32 RemainingSeconds);
 
 	UFUNCTION()
 	void HandleNextMinigameClicked();

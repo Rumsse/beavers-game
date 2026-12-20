@@ -1,11 +1,13 @@
 ﻿#include "Core/LobbyGameMode.h"
 #include "Core/MainGameState.h"
 #include "Core/MainPlayerState.h"
+#include "Network/MultiplayerSessionsSubsystem.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
 #include "Online/OnlineSessionNames.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "OnlineSessionSettings.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 
@@ -17,6 +19,14 @@ ALobbyGameMode::ALobbyGameMode()
 void ALobbyGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (UMultiplayerSessionsSubsystem* Sessions = GI->GetSubsystem<UMultiplayerSessionsSubsystem>())
+		{
+			Sessions->SetJoinInProgressAllowed(true);
+		}
+	}
 
 	if (AMainGameState* GS = GetGameState<AMainGameState>())
 	{

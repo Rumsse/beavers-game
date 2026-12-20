@@ -22,6 +22,10 @@ void UMinigameRuleBase::InitializeRule(AMatchGameMode* InGameMode, UMinigameData
 	ArenaBounds = InArenaBounds;
 }
 
+void UMinigameRuleBase::ApplyBalanceConfig(const FAllMinigamesBalanceConfig& BalanceConfig)
+{
+}
+
 void UMinigameRuleBase::StartMinigame()
 {
 	bIsActive = true;
@@ -34,10 +38,28 @@ void UMinigameRuleBase::OnPlayerScored(AMainPlayerState* Scorer, int32 PointsAdd
 		return;
 	}
 
-	if (MinigameData->TargetScore > 0 && Scorer->GetPlayerScore() >= MinigameData->TargetScore)
+	if (MinigameData->WinMode == EMinigameWinMode::FirstToScore &&
+		MinigameData->TargetScore > 0 &&
+		Scorer->GetPlayerScore() >= MinigameData->TargetScore)
 	{
 		EndMinigame(Scorer);
 	}
+}
+
+void UMinigameRuleBase::OnPlayersOverlapped(ABeaverCharacter* BeaverA, ABeaverCharacter* BeaverB)
+{
+}
+
+void UMinigameRuleBase::OnPlayerEnteredCell(ABeaverCharacter* Beaver, const FIntPoint& EnteredCell)
+{
+}
+
+void UMinigameRuleBase::OnPlayerActionPressed(ABeaverCharacter* Beaver)
+{
+}
+
+void UMinigameRuleBase::OnPlayerEliminated(AMainPlayerState* EliminatedPlayer)
+{
 }
 
 void UMinigameRuleBase::Cleanup()

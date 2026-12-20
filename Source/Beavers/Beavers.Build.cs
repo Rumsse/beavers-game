@@ -28,6 +28,16 @@ public class Beavers : ModuleRules
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] {
+				"UnrealEd",
+				"UMGEditor",
+				"AssetTools",
+				"AssetRegistry"
+			});
+		}
+
 		PublicIncludePaths.AddRange(new string[] {
 			"Beavers",
 			"Beavers/Variant_Strategy",

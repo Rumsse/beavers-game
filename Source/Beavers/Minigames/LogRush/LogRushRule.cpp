@@ -110,6 +110,34 @@ FVector ULogRushRule::FindValidSpawnLocation() const
 		return FVector::ZeroVector;
 	}
 
+	// Prefer snapping log pickups cleanly onto walkable grid cell centers so Pacman-grid beavers run straight through them!
+	if (Bounds->HasValidGrid())
+	{
+		TArray<FIntPoint> AvoidCells;
+
+		for (const TWeakObjectPtr<ALogPickup>& LogPtr : ActiveLogs)
+		{
+			if (const ALogPickup* ExistingLog = LogPtr.Get())
+			{
+				AvoidCells.AddUnique(Bounds->WorldToCell(ExistingLog->GetActorLocation()));
+			}
+		}
+
+		if (World)
+		{
+			for (TActorIterator<ABeaverCharacter> It(World); It; ++It)
+			{
+				AvoidCells.AddUnique(Bounds->WorldToCell(It->GetActorLocation()));
+			}
+		}
+
+		FIntPoint ChosenCell = FIntPoint::ZeroValue;
+		if (Bounds->TryGetRandomWalkableCell(ChosenCell, AvoidCells, 24))
+		{
+			return Bounds->CellToWorld(ChosenCell, SpawnZOffset);
+		}
+	}
+
 	const float MinLogDistSq = FMath::Square(MinDistanceBetweenLogs);
 	const float MinPlayerDistSq = FMath::Square(MinDistanceFromPlayers);
 

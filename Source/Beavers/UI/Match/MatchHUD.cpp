@@ -1,13 +1,38 @@
 ﻿#include "UI/Match/MatchHUD.h"
 #include "Core/MainGameState.h"
+#include "Core/MainPlayerController.h"
 #include "UI/RootLayoutWidget.h"
 #include "UI/UIManagerSubsystem.h"
 #include "UI/Match/CountdownWidget.h"
 #include "UI/Match/GameplayHUDWidget.h"
+#include "UI/Match/MatchOverWidget.h"
+#include "UI/Match/MinigameIntroWidget.h"
+#include "UI/Match/MinigameRouletteWidget.h"
+#include "UI/Match/MinigameTestMenuWidget.h"
 #include "UI/Match/RoundSummaryWidget.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+
+void AMatchHUD::ToggleTestMenu()
+{
+	UUIManagerSubsystem* UIManager = GetUIManager();
+	if (!UIManager)
+	{
+		return;
+	}
+
+	if (bTestMenuOpen)
+	{
+		UIManager->PopModal();
+		bTestMenuOpen = false;
+	}
+	else
+	{
+		UIManager->PushModal(UMinigameTestMenuWidget::StaticClass(), EUIInputMode::GameAndUI);
+		bTestMenuOpen = true;
+	}
+}
 
 void AMatchHUD::BeginPlay()
 {
@@ -16,7 +41,12 @@ void AMatchHUD::BeginPlay()
 	if (UUIManagerSubsystem* UIManager = GetUIManager())
 	{
 		UIManager->InitializeRootLayout(RootLayoutClass);
-		UIManager->SetLayerWidget(EUILayer::Gameplay, GameplayHUDClass, EUIInputMode::GameAndUI);
+
+		TSubclassOf<UGameplayHUDWidget> ResolvedGameplayHUD = (bUseBuiltInPCSideHUD || !GameplayHUDClass)
+			? TSubclassOf<UGameplayHUDWidget>(UGameplayHUDWidget::StaticClass())
+			: GameplayHUDClass;
+
+		UIManager->SetLayerWidget(EUILayer::Gameplay, ResolvedGameplayHUD, EUIInputMode::GameAndUI);
 	}
 
 	if (UWorld* World = GetWorld())
@@ -51,6 +81,8 @@ void AMatchHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		UIManager->ResetAllLayers();
 	}
+
+	bTestMenuOpen = false;
 
 	Super::EndPlay(EndPlayReason);
 }
@@ -91,11 +123,59 @@ void AMatchHUD::HandleMatchPhaseChanged(EMatchPhase NewPhase)
 		return;
 	}
 
+	if (NewPhase != EMatchPhase::MatchOver && bGameplayHUDHidden)
+	{
+		TSubclassOf<UGameplayHUDWidget> ResolvedGameplayHUD = (bUseBuiltInPCSideHUD || !GameplayHUDClass)
+			? TSubclassOf<UGameplayHUDWidget>(UGameplayHUDWidget::StaticClass())
+			: GameplayHUDClass;
+		UIManager->SetLayerWidget(EUILayer::Gameplay, ResolvedGameplayHUD, EUIInputMode::GameAndUI);
+		bGameplayHUDHidden = false;
+	}
+
 	switch (NewPhase)
 	{
-	case EMatchPhase::Countdown:
+	case EMatchPhase::MinigameRoulette:
+	{
+		if (AMainPlayerController* PC = Cast<AMainPlayerController>(GetOwningPlayerController()))
+		{
+			PC->ApplyArenaCamera();
+		}
 		UIManager->ClearLayer(EUILayer::Minigame);
-		UIManager->SetLayerWidget(EUILayer::Overlay, CountdownWidgetClass, EUIInputMode::GameAndUI);
+		TSubclassOf<UMinigameRouletteWidget> ResolvedRoulette = RouletteWidgetClass
+			? RouletteWidgetClass
+			: TSubclassOf<UMinigameRouletteWidget>(UMinigameRouletteWidget::StaticClass());
+		UIManager->SetLayerWidget(EUILayer::Overlay, ResolvedRoulette, EUIInputMode::GameAndUI);
+		break;
+	}
+
+	case EMatchPhase::MinigameIntro:
+	{
+		if (AMainPlayerController* PC = Cast<AMainPlayerController>(GetOwningPlayerController()))
+		{
+			PC->ApplyArenaCamera();
+		}
+		UIManager->ClearLayer(EUILayer::Minigame);
+		TSubclassOf<UMinigameIntroWidget> ResolvedIntro = IntroWidgetClass
+			? IntroWidgetClass
+			: TSubclassOf<UMinigameIntroWidget>(UMinigameIntroWidget::StaticClass());
+		UIManager->SetLayerWidget(EUILayer::Overlay, ResolvedIntro, EUIInputMode::UIOnly);
+		break;
+	}
+
+	case EMatchPhase::Countdown:
+		if (AMainPlayerController* PC = Cast<AMainPlayerController>(GetOwningPlayerController()))
+		{
+			PC->ApplyArenaCamera();
+		}
+		UIManager->ClearLayer(EUILayer::Minigame);
+		if (CountdownWidgetClass)
+		{
+			UIManager->SetLayerWidget(EUILayer::Overlay, CountdownWidgetClass, EUIInputMode::GameAndUI);
+		}
+		else
+		{
+			UIManager->ClearLayer(EUILayer::Overlay);
+		}
 		break;
 
 	case EMatchPhase::Playing:
@@ -112,9 +192,30 @@ void AMatchHUD::HandleMatchPhaseChanged(EMatchPhase NewPhase)
 
 	case EMatchPhase::RoundOver:
 		UIManager->ClearLayer(EUILayer::Minigame);
-		UIManager->SetLayerWidget(EUILayer::Overlay, RoundSummaryWidgetClass, EUIInputMode::UIOnly);
+		if (RoundSummaryWidgetClass)
+		{
+			UIManager->SetLayerWidget(EUILayer::Overlay, RoundSummaryWidgetClass, EUIInputMode::UIOnly);
+		}
 		break;
 
+	case EMatchPhase::MatchOver:
+	{
+		// Clear Gameplay & Minigame HUD so the live 3D Podium (Top 3 + lonely #4!) gets the full widescreen view!
+		UIManager->ClearLayer(EUILayer::Gameplay);
+		bGameplayHUDHidden = true;
+		UIManager->ClearLayer(EUILayer::Minigame);
+		if (AMainPlayerController* PC = Cast<AMainPlayerController>(GetOwningPlayerController()))
+		{
+			PC->ApplyPodiumCamera();
+		}
+		TSubclassOf<UMatchOverWidget> ResolvedMatchOver = MatchOverWidgetClass
+			? MatchOverWidgetClass
+			: TSubclassOf<UMatchOverWidget>(UMatchOverWidget::StaticClass());
+		UIManager->SetLayerWidget(EUILayer::Overlay, ResolvedMatchOver, EUIInputMode::UIOnly);
+		break;
+	}
+
+	case EMatchPhase::WaitingForPlayers:
 	case EMatchPhase::None:
 	default:
 		UIManager->ClearLayer(EUILayer::Minigame);
