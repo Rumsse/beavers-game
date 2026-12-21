@@ -158,7 +158,7 @@ void UHUDPlayerCardWidget::SetupCard(
 	if (PlayerNameText)
 	{
 		const FString Label = bIsLocalPlayer
-			? FString::Printf(TEXT("%s (TY)"), *PlayerName)
+			? FString::Printf(TEXT("%s (YOU)"), *PlayerName)
 			: PlayerName;
 		PlayerNameText->SetText(FText::FromString(Label));
 		PlayerNameText->SetColorAndOpacity(FSlateColor(bIsLocalPlayer ? FLinearColor(1.f, 0.90f, 0.28f, 1.f) : FLinearColor::White));

@@ -300,7 +300,7 @@ void UGameplayHUDWidget::RefreshLeftAndRightPanels()
 		{
 			if (LocalPS->IsEliminated())
 			{
-				LocalRankText->SetText(FText::FromString(TEXT("ODPADLES")));
+				LocalRankText->SetText(FText::FromString(TEXT("ELIMINATED")));
 				LocalRankText->SetColorAndOpacity(FSlateColor(FLinearColor(0.95f, 0.22f, 0.22f, 1.f)));
 			}
 			else
@@ -318,11 +318,11 @@ void UGameplayHUDWidget::RefreshLeftAndRightPanels()
 			FString ContextStr;
 			if (LocalPS->IsEliminated())
 			{
-				ContextStr = TEXT("Ogladasz reszte rundy");
+				ContextStr = TEXT("Spectating round");
 			}
 			else if (WinMode == EMinigameWinMode::LastSurvivor)
 			{
-				ContextStr = FString::Printf(TEXT("ZYWYCH: %d"), CachedGameState->GetAlivePlayersCount());
+				ContextStr = FString::Printf(TEXT("ALIVE: %d"), CachedGameState->GetAlivePlayersCount());
 			}
 			else if (LocalRank == 1)
 			{
@@ -330,20 +330,20 @@ void UGameplayHUDWidget::RefreshLeftAndRightPanels()
 				{
 					const int32 Lead = LocalPS->GetPlayerScore() - RoundSorted[1]->GetPlayerScore();
 					ContextStr = (Lead > 0)
-						? FString::Printf(TEXT("BRON #1! (+%d)"), Lead)
-						: TEXT("REMIS O #1!");
+						? FString::Printf(TEXT("DEFEND #1! (+%d)"), Lead)
+						: TEXT("TIED FOR #1!");
 				}
 				else
 				{
-					ContextStr = TEXT("PROWADZISZ!");
+					ContextStr = TEXT("IN THE LEAD!");
 				}
 			}
 			else if (!RoundSorted.IsEmpty() && RoundSorted[0])
 			{
 				const int32 Behind = RoundSorted[0]->GetPlayerScore() - LocalPS->GetPlayerScore();
 				ContextStr = (Behind > 0)
-					? FString::Printf(TEXT("-%d pkt do #1!"), Behind)
-					: TEXT("REMIS O #1!");
+					? FString::Printf(TEXT("-%d PTS TO #1!"), Behind)
+					: TEXT("TIED FOR #1!");
 			}
 
 			LocalRankContextText->SetText(FText::FromString(ContextStr));
@@ -353,15 +353,15 @@ void UGameplayHUDWidget::RefreshLeftAndRightPanels()
 		{
 			if (WinMode == EMinigameWinMode::LastSurvivor)
 			{
-				LocalRoundScoreText->SetText(FText::FromString(LocalPS->IsEliminated() ? TEXT("OUT") : TEXT("PRZETRWAJ!")));
+				LocalRoundScoreText->SetText(FText::FromString(LocalPS->IsEliminated() ? TEXT("OUT") : TEXT("SURVIVE!")));
 			}
 			else if (TargetScore > 0)
 			{
-				LocalRoundScoreText->SetText(FText::FromString(FString::Printf(TEXT("PKT: %d / %d"), LocalPS->GetPlayerScore(), TargetScore)));
+				LocalRoundScoreText->SetText(FText::FromString(FString::Printf(TEXT("SCORE: %d / %d"), LocalPS->GetPlayerScore(), TargetScore)));
 			}
 			else
 			{
-				LocalRoundScoreText->SetText(FText::FromString(FString::Printf(TEXT("PKT: %d"), LocalPS->GetPlayerScore())));
+				LocalRoundScoreText->SetText(FText::FromString(FString::Printf(TEXT("SCORE: %d"), LocalPS->GetPlayerScore())));
 			}
 		}
 
@@ -373,19 +373,19 @@ void UGameplayHUDWidget::RefreshLeftAndRightPanels()
 			switch (LocalPS->GetStatusEffect())
 			{
 			case EBeaverStatusEffect::PowerupHunter:
-				StatusLabel = TEXT("JESTES HUNTEREM!\nZJADAJ BOBRY!");
+				StatusLabel = TEXT("YOU ARE THE HUNTER!\nEAT THE BEAVERS!");
 				StatusColor = FLinearColor(1.f, 0.42f, 0.06f, 1.f);
 				break;
 			case EBeaverStatusEffect::HoldingCrown:
-				StatusLabel = TEXT("MASZ KORONE!\nUCIEKAJ!");
+				StatusLabel = TEXT("YOU HAVE THE CROWN!\nKEEP RUNNING!");
 				StatusColor = FLinearColor(1.f, 0.86f, 0.12f, 1.f);
 				break;
 			case EBeaverStatusEffect::HoldingBomb:
-				StatusLabel = TEXT("MASZ BOMBE!\nPRZEKAZ JA!");
+				StatusLabel = TEXT("YOU HAVE THE BOMB!\nPASS IT FAST!");
 				StatusColor = FLinearColor(1.f, 0.16f, 0.16f, 1.f);
 				break;
 			case EBeaverStatusEffect::Eliminated:
-				StatusLabel = TEXT("WYELIMINOWANY");
+				StatusLabel = TEXT("ELIMINATED");
 				StatusColor = FLinearColor(0.82f, 0.20f, 0.20f, 1.f);
 				break;
 			default:
@@ -471,11 +471,11 @@ void UGameplayHUDWidget::RefreshLeftAndRightPanels()
 			}
 			else if (PS->GetStatusEffect() == EBeaverStatusEffect::HoldingBomb)
 			{
-				RoundStat = TEXT("! BOMBA");
+				RoundStat = TEXT("! BOMB");
 			}
 			else if (WinMode == EMinigameWinMode::LastSurvivor)
 			{
-				RoundStat = TEXT("> ZYWY");
+				RoundStat = TEXT("> ALIVE");
 			}
 			else
 			{

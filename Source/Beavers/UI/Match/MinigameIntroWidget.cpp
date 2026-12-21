@@ -110,7 +110,7 @@ TSharedRef<SWidget> UMinigameIntroWidget::RebuildWidget()
 		PreviewInner->AddChildToVerticalBox(TutorialPreviewImage);
 
 		PreviewPlaceholderText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("PreviewPlaceholderText"));
-		PreviewPlaceholderText->SetText(FText::FromString(TEXT("TUTORIAL PREVIEW\n(Miejsce na obrazek / GIF)")));
+		PreviewPlaceholderText->SetText(FText::FromString(TEXT("TUTORIAL PREVIEW\n(Image / GIF Slot)")));
 		PreviewPlaceholderText->SetJustification(ETextJustify::Center);
 		FSlateFontInfo PhFont = PreviewPlaceholderText->GetFont();
 		PhFont.Size = 13;
@@ -133,7 +133,7 @@ TSharedRef<SWidget> UMinigameIntroWidget::RebuildWidget()
 		}
 
 		UTextBlock* HowToHeader = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("HowToHeader"));
-		HowToHeader->SetText(FText::FromString(TEXT("JAK GRAC:")));
+		HowToHeader->SetText(FText::FromString(TEXT("HOW TO PLAY:")));
 		FSlateFontInfo SubFont = HowToHeader->GetFont();
 		SubFont.Size = 16;
 		HowToHeader->SetFont(SubFont);
@@ -185,7 +185,7 @@ TSharedRef<SWidget> UMinigameIntroWidget::RebuildWidget()
 		ReadyButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("ReadyButton"));
 		ReadyButton->SetBackgroundColor(FLinearColor(0.16f, 0.72f, 0.32f, 1.f));
 		ReadyButtonText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("ReadyButtonText"));
-		ReadyButtonText->SetText(FText::FromString(TEXT("  JESTEM GOTOWY! (RDY)  ")));
+		ReadyButtonText->SetText(FText::FromString(TEXT("  I'M READY! (RDY)  ")));
 		FSlateFontInfo BtnFont = ReadyButtonText->GetFont();
 		BtnFont.Size = 20;
 		ReadyButtonText->SetFont(BtnFont);
@@ -378,7 +378,7 @@ void UMinigameIntroWidget::RefreshReadyPlayersBar()
 	if (ReadyCountText)
 	{
 		ReadyCountText->SetText(FText::FromString(
-			FString::Printf(TEXT("Gotowi gracze: %d / %d  (Odliczanie ruszy gdy wszyscy beda RDY!)"), ReadyCount, TotalPlayers)
+			FString::Printf(TEXT("Players Ready: %d / %d  (Countdown starts when everyone is RDY!)"), ReadyCount, TotalPlayers)
 		));
 	}
 
@@ -396,7 +396,7 @@ void UMinigameIntroWidget::RefreshReadyPlayersBar()
 
 	if (ReadyButtonText)
 	{
-		ReadyButtonText->SetText(FText::FromString(bLocalReady ? TEXT("  RDY! CZEKAMY NA RESZTE...  ") : TEXT("  JESTEM GOTOWY! (RDY)  ")));
+		ReadyButtonText->SetText(FText::FromString(bLocalReady ? TEXT("  RDY! WAITING FOR OTHERS...  ") : TEXT("  I'M READY! (RDY)  ")));
 	}
 
 	if (!PlayersReadyBox || !WidgetTree)
@@ -476,7 +476,7 @@ void UMinigameIntroWidget::RefreshReadyPlayersBar()
 		InfoCol->AddChildToVerticalBox(NameTxt);
 
 		UTextBlock* RdyBadge = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-		RdyBadge->SetText(FText::FromString(bIsRdy ? TEXT("RDY  [OK]") : TEXT("Czyta...")));
+		RdyBadge->SetText(FText::FromString(bIsRdy ? TEXT("RDY  [OK]") : TEXT("Reading...")));
 		FSlateFontInfo BadgeF = RdyBadge->GetFont();
 		BadgeF.Size = 12;
 		RdyBadge->SetFont(BadgeF);

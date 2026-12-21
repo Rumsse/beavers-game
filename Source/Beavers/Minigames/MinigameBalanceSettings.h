@@ -47,8 +47,8 @@ struct FClassicPacmanBalance
 	FClassicPacmanBalance()
 	{
 		Presentation.DisplayName = FText::FromString(TEXT("Classic Pacman"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Zbieraj drewienka pojawiajace sie falami na mapie!\nLap swiecace power-upy, zeby zjadac inne bobry i krasc im punkty.\nPierwszy bober z wymagana liczba punktow wygrywa!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("WASD / Strzalki / Swipe — zawsze biegniesz przed siebie!"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("Collect wooden logs spawning in waves across the arena!\nGrab glowing power-ups to eat rival beavers and steal their points.\nFirst beaver to reach the target score wins!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("WASD / Arrows / Swipe - you never stop running!"));
 		Presentation.RouletteCardColor = FLinearColor(0.14f, 0.42f, 0.80f, 1.f);
 	}
 
@@ -111,8 +111,8 @@ struct FKingOfTheCrownBalance
 	FKingOfTheCrownBalance()
 	{
 		Presentation.DisplayName = FText::FromString(TEXT("King of the Crown"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Na srodku planszy pojawia sie zlota Korona!\nTrzymaj ja, aby zdobywac punkty co chwile.\nWbiegnij w krola, zeby odebrac mu korone i ogluszyc go na chwile!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("Wygrywa gracz z najwieksza liczba punktow na koniec czasu!"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("A golden Crown spawns at the center of the arena!\nHold it to keep racking up points over time.\nBump into the king to steal the crown and stun them briefly!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("Highest score when time runs out wins!"));
 		Presentation.RouletteCardColor = FLinearColor(0.76f, 0.56f, 0.08f, 1.f);
 	}
 
@@ -154,9 +154,9 @@ struct FColoringBalance
 
 	FColoringBalance()
 	{
-		Presentation.DisplayName = FText::FromString(TEXT("Kolorowanie"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Biegaj po planszy i maluj kafelki swoim kolorem!\nPrzebiegajac po polach rywali przejmujesz je dla siebie.\nKto zakoloruje najwiecej planszy na koniec czasu, wygrywa!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("Nie zatrzymuj sie — maluj jak najwiecej kratek!"));
+		Presentation.DisplayName = FText::FromString(TEXT("Coloring"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("Run across the arena and paint tiles in your color!\nStepping over rival tiles steals them for yourself.\nCover the most tiles before time runs out to win!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("Keep moving - paint as many tiles as you can!"));
 		Presentation.RouletteCardColor = FLinearColor(0.56f, 0.20f, 0.72f, 1.f);
 	}
 
@@ -183,9 +183,9 @@ struct FEatingPacmanBalance
 
 	FEatingPacmanBalance()
 	{
-		Presentation.DisplayName = FText::FromString(TEXT("Zjadanie sie Pacman"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Losowy bober dostaje na chwile moc zjadania innych!\nGdy moc zniknie, po krotkiej przerwie dostaje ja inny losowy gracz.\nUwaga — plansza kurczy sie z czasem! Ostatni zywy wygrywa!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("Uciekaj przed wielkim Hunterem — albo poluj, gdy to Twoja kolej!"));
+		Presentation.DisplayName = FText::FromString(TEXT("Eating Pacman"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("A random beaver becomes a giant Hunter who can eat others!\nWhen the power fades, another random player becomes the Hunter.\nWatch out - the arena shrinks over time! Last beaver standing wins!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("Run from the giant Hunter - or hunt them down when it's your turn!"));
 		Presentation.RouletteCardColor = FLinearColor(0.78f, 0.28f, 0.10f, 1.f);
 	}
 
@@ -227,9 +227,9 @@ struct FPassTheBombBalance
 
 	FPassTheBombBalance()
 	{
-		Presentation.DisplayName = FText::FromString(TEXT("Bomber Bomba"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Losowy gracz dostaje tykajaca bombe z losowym lontem!\nWbiegnij w innego bobra, zeby mu ja przekazac i chwilowo go unieruchomic.\nOstatni bober, ktory nie zrobi BOOOM, wygrywa!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("Przekaz bombe zanim wybuchnie!"));
+		Presentation.DisplayName = FText::FromString(TEXT("Pass The Bomb"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("A random beaver gets a ticking bomb with a random fuse!\nBump into another beaver to pass it over and stun them briefly.\nLast beaver not to go BOOM wins!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("Pass the bomb before it blows up!"));
 		Presentation.RouletteCardColor = FLinearColor(0.76f, 0.14f, 0.18f, 1.f);
 	}
 
@@ -274,9 +274,9 @@ struct FFallingFloorBalance
 
 	FFallingFloorBalance()
 	{
-		Presentation.DisplayName = FText::FromString(TEXT("Zapadajaca sie Podloga"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Kazdy krok oslabia kafelki: Niebieski -> Zolty -> Pomaranczowy -> Czerwony -> DZIURA!\nWbiegajac w dziure odpadasz! Sciany odbijaja Cie z powrotem.\nOstatni zywy bober wygrywa!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("Nie mozesz stac — odcinaj droge rywalom!"));
+		Presentation.DisplayName = FText::FromString(TEXT("Falling Floor"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("Every step weakens tiles: Blue -> Yellow -> Orange -> Red -> HOLE!\nStep into a hole and you're out! Walls bounce you back.\nLast beaver standing wins!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("You can't stop - cut off your rivals' paths!"));
 		Presentation.RouletteCardColor = FLinearColor(0.12f, 0.58f, 0.64f, 1.f);
 	}
 
@@ -308,8 +308,8 @@ struct FBombermanBalance
 	FBombermanBalance()
 	{
 		Presentation.DisplayName = FText::FromString(TEXT("Bomberman"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Wszystkie bobry co chwile stawiaja rownoczesnie pod soba bombe!\nWybuchy leca w 4 liniach prostych, a z czasem rosnie ich zasieg i tempo.\nOstatni bober nie-BOOOM wygrywa!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("Unikaj linii wybuchow i chowaj sie za scianami!"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("All beavers drop a bomb under themselves at the same time!\nBlasts fire in 4 straight lines, growing faster and longer over time.\nLast beaver not to go BOOM wins!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("Dodge blast lines and take cover behind walls!"));
 		Presentation.RouletteCardColor = FLinearColor(0.84f, 0.36f, 0.08f, 1.f);
 	}
 
@@ -360,9 +360,9 @@ struct FMazeRaceBalance
 
 	FMazeRaceBalance()
 	{
-		Presentation.DisplayName = FText::FromString(TEXT("Labirynt"));
-		Presentation.TutorialDescription = FText::FromString(TEXT("Na mapie losuje sie swiezy labirynt!\nScigaj sie korytarzami do zlotego pola mety na koncu trasy.\nKto pierwszy dotrze do mety, wygrywa!"));
-		Presentation.ControlsHint = FText::FromString(TEXT("Znajdz najszybsza droge do zlotej mety!"));
+		Presentation.DisplayName = FText::FromString(TEXT("Maze Race"));
+		Presentation.TutorialDescription = FText::FromString(TEXT("A fresh procedural maze generates on the arena!\nRace through the corridors to reach the golden finish tile.\nFirst beaver to reach the goal wins!"));
+		Presentation.ControlsHint = FText::FromString(TEXT("Find the fastest path to the golden finish tile!"));
 		Presentation.RouletteCardColor = FLinearColor(0.18f, 0.56f, 0.26f, 1.f);
 	}
 
@@ -400,21 +400,21 @@ struct FAllMinigamesBalanceConfig
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "2. King of the Crown")
 	FKingOfTheCrownBalance KingOfTheCrown;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "3. Kolorowanie")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "3. Coloring")
 	FColoringBalance Coloring;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "4. Zjadanie sie Pacman")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "4. Eating Pacman")
 	FEatingPacmanBalance EatingPacman;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "5. Bomber Bomba (Pass The Bomb)")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "5. Pass The Bomb")
 	FPassTheBombBalance PassTheBomb;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "6. Zapadajaca sie Podloga")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "6. Falling Floor")
 	FFallingFloorBalance FallingFloor;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "7. Bomberman")
 	FBombermanBalance Bomberman;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "8. Labirynt")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "8. Maze Race")
 	FMazeRaceBalance MazeRace;
 };

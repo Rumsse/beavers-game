@@ -242,7 +242,7 @@ void UMatchOverWidget::HandleTimerUpdated(int32 RemainingSeconds)
 	if (ReturnToLobbyTimerText)
 	{
 		ReturnToLobbyTimerText->SetText(FText::FromString(
-			FString::Printf(TEXT("Powrot do Lobby za %ds (jesli nie wszyscy klikna Play Again)..."), FMath::Max(0, RemainingSeconds))
+			FString::Printf(TEXT("Returning to Lobby in %ds (unless everyone votes Play Again)..."), FMath::Max(0, RemainingSeconds))
 		));
 	}
 }
@@ -287,7 +287,7 @@ void UMatchOverWidget::RefreshRankings()
 	{
 		const FString Winner = CachedGameState->GetMatchWinnerName();
 		WinnerNameText->SetText(FText::FromString(
-			Winner.IsEmpty() ? TEXT("KONIEC SESJI!") : FString::Printf(TEXT("ZWYCIEZCA: %s!"), *Winner)
+			Winner.IsEmpty() ? TEXT("MATCH OVER!") : FString::Printf(TEXT("WINNER: %s!"), *Winner)
 		));
 	}
 
@@ -309,7 +309,7 @@ void UMatchOverWidget::RefreshRankings()
 				{
 					CompactLine += TEXT("   |   ");
 				}
-				const FString YouTag = (PS == LocalPS) ? TEXT(" (TY)") : TEXT("");
+				const FString YouTag = (PS == LocalPS) ? TEXT(" (YOU)") : TEXT("");
 				CompactLine += FString::Printf(TEXT("#%d %s%s: %d/%d"),
 					i + 1, *PS->GetPlayerName(), *YouTag, PS->GetMatchPoints(), PointsToWin);
 			}
@@ -389,7 +389,7 @@ void UMatchOverWidget::RefreshVoteUI()
 
 	if (PlayAgainButtonText)
 	{
-		PlayAgainButtonText->SetText(FText::FromString(bLocalVoted ? TEXT("  GOTOWY NA REWANZ!  ") : TEXT("  PLAY AGAIN  ")));
+		PlayAgainButtonText->SetText(FText::FromString(bLocalVoted ? TEXT("  VOTED PLAY AGAIN!  ") : TEXT("  PLAY AGAIN  ")));
 	}
 
 	if (HostLobbyButton)

@@ -267,7 +267,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		Tree->RootWidget = RootVBox;
 
 		UTextBlock* IndicatorLabelText = MakeWidget<UTextBlock>(Tree, TEXT("IndicatorLabelText"), true);
-		StyleOutlined(IndicatorLabelText, TEXT("TY"), 22, FLinearColor(1.f, 0.88f, 0.16f, 1.f));
+		StyleOutlined(IndicatorLabelText, TEXT("YOU"), 22, FLinearColor(1.f, 0.88f, 0.16f, 1.f));
 		if (UVerticalBoxSlot* BoxSlot = RootVBox->AddChildToVerticalBox(IndicatorLabelText))
 		{
 			BoxSlot->SetHorizontalAlignment(HAlign_Center);
@@ -347,7 +347,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		}
 
 		UTextBlock* LocalRankContextText = MakeWidget<UTextBlock>(Tree, TEXT("LocalRankContextText"), true);
-		StyleOutlined(LocalRankContextText, TEXT("BRON #1!"), 14, FLinearColor(0.92f, 0.95f, 1.f, 1.f));
+		StyleOutlined(LocalRankContextText, TEXT("DEFEND #1!"), 14, FLinearColor(0.92f, 0.95f, 1.f, 1.f));
 		if (UVerticalBoxSlot* BoxSlot = LeftCol->AddChildToVerticalBox(LocalRankContextText))
 		{
 			BoxSlot->SetHorizontalAlignment(HAlign_Center);
@@ -355,7 +355,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		}
 
 		UTextBlock* LocalStatusText = MakeWidget<UTextBlock>(Tree, TEXT("LocalStatusText"), true);
-		StyleOutlined(LocalStatusText, TEXT("JESTES HUNTEREM!"), 19, FLinearColor(1.f, 0.42f, 0.08f, 1.f));
+		StyleOutlined(LocalStatusText, TEXT("YOU ARE THE HUNTER!"), 19, FLinearColor(1.f, 0.42f, 0.08f, 1.f));
 		if (UVerticalBoxSlot* BoxSlot = LeftCol->AddChildToVerticalBox(LocalStatusText))
 		{
 			BoxSlot->SetHorizontalAlignment(HAlign_Center);
@@ -432,7 +432,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		FrameBg->SetContent(VBox);
 
 		UTextBlock* HeaderText = MakeWidget<UTextBlock>(Tree, TEXT("HeaderText"), true);
-		StyleOutlined(HeaderText, TEXT("LOSOWANIE KOLEJNEJ GIERKI..."), 22, FLinearColor(1.f, 0.85f, 0.14f, 1.f));
+		StyleOutlined(HeaderText, TEXT("ROLLING NEXT MINIGAME..."), 22, FLinearColor(1.f, 0.85f, 0.14f, 1.f));
 		if (UVerticalBoxSlot* BoxSlot = VBox->AddChildToVerticalBox(HeaderText))
 		{
 			BoxSlot->SetHorizontalAlignment(HAlign_Center);
@@ -567,7 +567,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		PreviewInner->AddChildToVerticalBox(TutorialPreviewImage);
 
 		UTextBlock* PreviewPlaceholderText = MakeWidget<UTextBlock>(Tree, TEXT("PreviewPlaceholderText"), true);
-		StyleOutlined(PreviewPlaceholderText, TEXT("TUTORIAL PREVIEW\n(Miejsce na obrazek / GIF)"), 13, FLinearColor(0.60f, 0.68f, 0.78f, 1.f));
+		StyleOutlined(PreviewPlaceholderText, TEXT("TUTORIAL PREVIEW\n(Image / GIF Slot)"), 13, FLinearColor(0.60f, 0.68f, 0.78f, 1.f));
 		PreviewInner->AddChildToVerticalBox(PreviewPlaceholderText);
 
 		if (UHorizontalBoxSlot* PrevSlot = SplitRow->AddChildToHorizontalBox(PreviewSize))
@@ -584,21 +584,21 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		}
 
 		UTextBlock* HowToHeader = Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("HowToHeader"));
-		StyleOutlined(HowToHeader, TEXT("JAK GRAC:"), 16, FLinearColor(0.55f, 0.84f, 1.f, 1.f), ETextJustify::Left);
+		StyleOutlined(HowToHeader, TEXT("HOW TO PLAY:"), 16, FLinearColor(0.55f, 0.84f, 1.f, 1.f), ETextJustify::Left);
 		if (UVerticalBoxSlot* BoxSlot = TextVBox->AddChildToVerticalBox(HowToHeader))
 		{
 			BoxSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 8.f));
 		}
 
 		UTextBlock* ObjectiveDescriptionText = MakeWidget<UTextBlock>(Tree, TEXT("ObjectiveDescriptionText"), true);
-		StyleOutlined(ObjectiveDescriptionText, TEXT("Opis zasad minigierki..."), 16, FLinearColor::White, ETextJustify::Left);
+		StyleOutlined(ObjectiveDescriptionText, TEXT("Minigame rules description..."), 16, FLinearColor::White, ETextJustify::Left);
 		if (UVerticalBoxSlot* BoxSlot = TextVBox->AddChildToVerticalBox(ObjectiveDescriptionText))
 		{
 			BoxSlot->SetPadding(FMargin(0.f, 0.f, 0.f, 14.f));
 		}
 
 		UTextBlock* ControlsHintText = MakeWidget<UTextBlock>(Tree, TEXT("ControlsHintText"), true);
-		StyleOutlined(ControlsHintText, TEXT("WASD / Strzalki / Swipe"), 13, FLinearColor(1.f, 0.84f, 0.35f, 1.f), ETextJustify::Left);
+		StyleOutlined(ControlsHintText, TEXT("WASD / Arrows / Swipe"), 13, FLinearColor(1.f, 0.84f, 0.35f, 1.f), ETextJustify::Left);
 		TextVBox->AddChildToVerticalBox(ControlsHintText);
 
 		UHorizontalBox* PlayersReadyBox = MakeWidget<UHorizontalBox>(Tree, TEXT("PlayersReadyBox"), true);
@@ -609,7 +609,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		}
 
 		UTextBlock* ReadyCountText = MakeWidget<UTextBlock>(Tree, TEXT("ReadyCountText"), true);
-		StyleOutlined(ReadyCountText, TEXT("Gotowi gracze: 0 / 4"), 14, FLinearColor(0.76f, 0.82f, 0.90f, 1.f));
+		StyleOutlined(ReadyCountText, TEXT("Players Ready: 0 / 4"), 14, FLinearColor(0.76f, 0.82f, 0.90f, 1.f));
 		if (UVerticalBoxSlot* BoxSlot = TutorialBodyPanel->AddChildToVerticalBox(ReadyCountText))
 		{
 			BoxSlot->SetHorizontalAlignment(HAlign_Center);
@@ -619,7 +619,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		UButton* ReadyButton = MakeWidget<UButton>(Tree, TEXT("ReadyButton"), true);
 		ReadyButton->SetBackgroundColor(FLinearColor(0.16f, 0.72f, 0.32f, 1.f));
 		UTextBlock* ReadyButtonText = MakeWidget<UTextBlock>(Tree, TEXT("ReadyButtonText"), true);
-		StyleOutlined(ReadyButtonText, TEXT("  JESTEM GOTOWY! (RDY)  "), 20, FLinearColor::White);
+		StyleOutlined(ReadyButtonText, TEXT("  I'M READY! (RDY)  "), 20, FLinearColor::White);
 		ReadyButton->AddChild(ReadyButtonText);
 		if (UVerticalBoxSlot* BoxSlot = TutorialBodyPanel->AddChildToVerticalBox(ReadyButton))
 		{
@@ -652,7 +652,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		}
 
 		UTextBlock* WinnerNameText = MakeWidget<UTextBlock>(Tree, TEXT("WinnerNameText"), true);
-		StyleOutlined(WinnerNameText, TEXT("ZWYCIEZCA: Player 1!"), 34, FLinearColor(1.f, 0.85f, 0.14f, 1.f));
+		StyleOutlined(WinnerNameText, TEXT("WINNER: Player 1!"), 34, FLinearColor(1.f, 0.85f, 0.14f, 1.f));
 		TopBanner->SetContent(WinnerNameText);
 
 		UBorder* BottomDock = Tree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BottomDock"));
@@ -686,7 +686,7 @@ int32 UBeaversUIAssetCommandlet::Main(const FString& Params)
 		}
 
 		UTextBlock* ReturnToLobbyTimerText = MakeWidget<UTextBlock>(Tree, TEXT("ReturnToLobbyTimerText"), true);
-		StyleOutlined(ReturnToLobbyTimerText, TEXT("Powrot do Lobby za 15s..."), 13, FLinearColor(0.75f, 0.78f, 0.84f, 1.f));
+		StyleOutlined(ReturnToLobbyTimerText, TEXT("Returning to Lobby in 15s..."), 13, FLinearColor(0.75f, 0.78f, 0.84f, 1.f));
 		if (UVerticalBoxSlot* BoxSlot = VBox->AddChildToVerticalBox(ReturnToLobbyTimerText))
 		{
 			BoxSlot->SetHorizontalAlignment(HAlign_Center);

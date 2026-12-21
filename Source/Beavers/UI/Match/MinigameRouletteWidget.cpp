@@ -43,7 +43,7 @@ TSharedRef<SWidget> UMinigameRouletteWidget::RebuildWidget()
 		FrameBg->SetContent(VBox);
 
 		HeaderText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("HeaderText"));
-		HeaderText->SetText(FText::FromString(TEXT("LOSOWANIE KOLEJNEJ GIERKI...")));
+		HeaderText->SetText(FText::FromString(TEXT("ROLLING NEXT MINIGAME...")));
 		FSlateFontInfo HeaderFont = HeaderText->GetFont();
 		HeaderFont.Size = 22;
 		HeaderText->SetFont(HeaderFont);
@@ -186,7 +186,7 @@ void UMinigameRouletteWidget::NativeTick(const FGeometry& MyGeometry, float InDe
 			}
 			if (HeaderText)
 			{
-				HeaderText->SetText(FText::FromString(TEXT("WYLOSOWANO!")));
+				HeaderText->SetText(FText::FromString(TEXT("SELECTED!")));
 			}
 			OnRouletteLanded(TargetMinigameName);
 		}
@@ -271,7 +271,7 @@ void UMinigameRouletteWidget::StartSpinSequence()
 	if (HeaderText)
 	{
 		HeaderText->SetRenderOpacity(1.f);
-		HeaderText->SetText(FText::FromString(TEXT("LOSOWANIE KOLEJNEJ GIERKI...")));
+		HeaderText->SetText(FText::FromString(TEXT("ROLLING NEXT MINIGAME...")));
 	}
 	if (MinigameNameText)
 	{
