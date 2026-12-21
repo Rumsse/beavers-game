@@ -1,5 +1,8 @@
 ﻿#include "UI/Components/PlayerScoreRowWidget.h"
+#include "Components/Border.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "Engine/Texture2D.h"
 #include "Styling/SlateColor.h"
 
 void UPlayerScoreRowWidget::Setup(const FString& PlayerName, int32 Score, int32 TargetScore, bool bIsLocalPlayer)
@@ -21,5 +24,26 @@ void UPlayerScoreRowWidget::Setup(const FString& PlayerName, int32 Score, int32 
 			: FString::FromInt(Score);
 
 		ScoreText->SetText(FText::FromString(ScoreString));
+	}
+}
+
+void UPlayerScoreRowWidget::SetupAvatar(UTexture2D* AvatarTexture, const FLinearColor& SlotColor)
+{
+	if (AvatarFrameBorder)
+	{
+		AvatarFrameBorder->SetBrushColor(SlotColor);
+	}
+
+	if (PlayerAvatarImage)
+	{
+		if (AvatarTexture)
+		{
+			PlayerAvatarImage->SetBrushFromTexture(AvatarTexture, false);
+			PlayerAvatarImage->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+		}
+		else
+		{
+			PlayerAvatarImage->SetVisibility(ESlateVisibility::Collapsed);
+		}
 	}
 }

@@ -219,6 +219,21 @@ void UMultiplayerSessionsSubsystem::DestroySession()
 	}
 }
 
+void UMultiplayerSessionsSubsystem::SetJoinInProgressAllowed(bool bAllow)
+{
+	if (!SessionInterface.IsValid())
+	{
+		return;
+	}
+
+	if (FNamedOnlineSession* NamedSession = SessionInterface->GetNamedSession(NAME_GameSession))
+	{
+		NamedSession->SessionSettings.bAllowJoinInProgress = bAllow;
+		NamedSession->SessionSettings.bShouldAdvertise = bAllow;
+		SessionInterface->UpdateSession(NAME_GameSession, NamedSession->SessionSettings, true);
+	}
+}
+
 void UMultiplayerSessionsSubsystem::HandleLoginComplete(int32 LocalUserNum, bool bWasSuccessful, const FUniqueNetId& UserId, const FString& Error)
 {
 	if (IOnlineSubsystem* Subsystem = Online::GetSubsystem(GetWorld()))

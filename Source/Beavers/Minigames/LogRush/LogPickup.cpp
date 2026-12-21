@@ -3,7 +3,9 @@
 #include "Core/MainPlayerState.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
 
 ALogPickup::ALogPickup()
 {
@@ -24,6 +26,20 @@ ALogPickup::ALogPickup()
 	MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
 	MeshComponent->SetupAttachment(CollisionSphere);
 	MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> DefaultLogMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	if (DefaultLogMesh.Succeeded())
+	{
+		MeshComponent->SetStaticMesh(DefaultLogMesh.Object);
+		MeshComponent->SetRelativeRotation(FRotator(90.f, 0.f, 0.f));
+		MeshComponent->SetRelativeScale3D(FVector(0.38f, 0.38f, 0.85f));
+	}
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> DefaultMat(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	if (DefaultMat.Succeeded())
+	{
+		MeshComponent->SetMaterial(0, DefaultMat.Object);
+	}
 
 	SetActorHiddenInGame(true);
 }

@@ -62,6 +62,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Network|Sessions")
 	void DestroySession();
 
+	/** Locks or unlocks join-in-progress on the active EOS/LAN session (lock during active match, unlock in Lobby). */
+	UFUNCTION(BlueprintCallable, Category = "Network|Sessions")
+	void SetJoinInProgressAllowed(bool bAllow);
+
 	UPROPERTY(BlueprintAssignable, Category = "Network|Sessions")
 	FOnBeaversLoginComplete OnLoginComplete;
 

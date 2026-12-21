@@ -25,7 +25,7 @@ protected:
 	TSubclassOf<ULobbyPlayerRowWidget> PlayerRowClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Network")
-	FString MainMenuMapPath = TEXT("/Game/Maps/M_Main");
+	FString MainMenuMapPath = TEXT("/Game/Maps/M_MainMenu");
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UScrollBox> PlayerListBox;

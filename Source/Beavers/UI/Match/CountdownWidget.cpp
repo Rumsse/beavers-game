@@ -88,7 +88,8 @@ void UCountdownWidget::RefreshDisplay()
 
 	if (MinigameObjectiveText)
 	{
-		MinigameObjectiveText->SetText(CachedGameState->GetCurrentMinigameObjective());
+		// Tutorial is already shown on the dedicated MinigameIntro Ready screen; keep Countdown clean with ONLY 3-2-1!
+		MinigameObjectiveText->SetVisibility(ESlateVisibility::Collapsed);
 	}
 
 	HandleTimerUpdated(CachedGameState->GetRemainingTime());

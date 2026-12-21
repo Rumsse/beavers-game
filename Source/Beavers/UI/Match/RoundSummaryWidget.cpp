@@ -59,6 +59,7 @@ void URoundSummaryWidget::NativeDestruct()
 	if (CachedGameState.IsValid())
 	{
 		CachedGameState->OnMatchPhaseChanged.RemoveDynamic(this, &ThisClass::HandleMatchPhaseChanged);
+		CachedGameState->OnMatchTimerUpdated.RemoveDynamic(this, &ThisClass::HandleTimerUpdated);
 	}
 
 	if (UWorld* World = GetWorld())
@@ -89,13 +90,33 @@ void URoundSummaryWidget::BindToGameState(AMainGameState* GameState)
 
 	CachedGameState = GameState;
 	CachedGameState->OnMatchPhaseChanged.AddDynamic(this, &ThisClass::HandleMatchPhaseChanged);
+	CachedGameState->OnMatchTimerUpdated.AddDynamic(this, &ThisClass::HandleTimerUpdated);
 
 	RefreshResult();
+	HandleTimerUpdated(CachedGameState->GetRemainingTime());
 }
 
 void URoundSummaryWidget::HandleMatchPhaseChanged(EMatchPhase NewPhase)
 {
 	RefreshResult();
+}
+
+void URoundSummaryWidget::HandleTimerUpdated(int32 RemainingSeconds)
+{
+	if (!NextRoundTimerText)
+	{
+		return;
+	}
+
+	if (RemainingSeconds > 0)
+	{
+		NextRoundTimerText->SetText(FText::FromString(FString::Printf(TEXT("Next minigame in %ds..."), RemainingSeconds)));
+		NextRoundTimerText->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	}
+	else
+	{
+		NextRoundTimerText->SetVisibility(ESlateVisibility::Collapsed);
+	}
 }
 
 void URoundSummaryWidget::HandleNextMinigameClicked()

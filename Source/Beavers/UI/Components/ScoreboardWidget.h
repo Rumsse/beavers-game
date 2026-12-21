@@ -26,6 +26,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
 	bool bShowTargetScore = true;
 
+	/** If true, displays session Match Points (toward PointsToWinMatch, e.g. 3/4) instead of per-round minigame score. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "UI")
+	bool bShowMatchPoints = false;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UPanelWidget> ScoreRowsContainer;
 

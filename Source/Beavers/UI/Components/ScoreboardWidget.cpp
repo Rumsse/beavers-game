@@ -93,7 +93,9 @@ void UScoreboardWidget::RefreshScoreboard()
 
 	const APlayerController* LocalPC = GetOwningPlayer();
 	const AMainPlayerState* LocalPS = LocalPC ? LocalPC->GetPlayerState<AMainPlayerState>() : nullptr;
-	const int32 TargetScore = bShowTargetScore ? CachedGameState->GetTargetScore() : 0;
+	const int32 TargetScore = bShowTargetScore
+		? (bShowMatchPoints ? CachedGameState->GetPointsToWinMatch() : CachedGameState->GetTargetScore())
+		: 0;
 
 	for (int32 i = 0; i < RowPool.Num(); ++i)
 	{
@@ -106,8 +108,13 @@ void UScoreboardWidget::RefreshScoreboard()
 		if (i < SortedPlayers.Num() && SortedPlayers[i])
 		{
 			const AMainPlayerState* PS = SortedPlayers[i];
+			const int32 DisplayedScore = bShowMatchPoints ? PS->GetMatchPoints() : PS->GetPlayerScore();
 			Row->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-			Row->Setup(PS->GetPlayerName(), PS->GetPlayerScore(), TargetScore, PS == LocalPS);
+			Row->Setup(PS->GetPlayerName(), DisplayedScore, TargetScore, PS == LocalPS);
+			Row->SetupAvatar(
+				CachedGameState->GetPlayerSlotAvatar(PS->GetPlayerSlotIndex()),
+				CachedGameState->GetPlayerSlotColor(PS->GetPlayerSlotIndex())
+			);
 		}
 		else
 		{
@@ -122,6 +129,12 @@ void UScoreboardWidget::CollectSortedPlayers(TArray<AMainPlayerState*>& OutPlaye
 
 	if (!CachedGameState.IsValid())
 	{
+		return;
+	}
+
+	if (bShowMatchPoints)
+	{
+		CachedGameState->GetPlayersSortedByMatchPoints(OutPlayers);
 		return;
 	}
 
